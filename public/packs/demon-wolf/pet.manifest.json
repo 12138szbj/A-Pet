@@ -1,0 +1,941 @@
+{
+  "schemaVersion": "2.0.0",
+  "id": "demon-wolf",
+  "name": "恶魔狼",
+  "source": {
+    "origin": "rocom-pets",
+    "bookId": 131,
+    "exportedAt": "2026-12-20T14:10:31+08:00"
+  },
+  "renderer": "glb3d",
+  "defaultForm": "Dem_Daemo3_001",
+  "defaultVariant": "shiny",
+  "forms": [
+    {
+      "id": "Dem_Daemo3_001",
+      "name": "恶魔狼",
+      "stage": 3,
+      "model": {
+        "glb": "forms/Dem_Daemo3_001/model.glb",
+        "scale": 1.3,
+        "heightCm": 168,
+        "yawOffsetDeg": 0,
+        "groundOffsetY": 0,
+        "shader": "toon",
+        "eyeMaterial": "MI_Dem_EMoLang3_001_Es"
+      },
+      "variants": [
+        {
+          "id": "normal",
+          "name": "普通",
+          "materials": {
+            "MI_Dem_EMoLang3_001_Es": {
+              "baseColor": "forms/Dem_Daemo3_001/tex/T_Dem_EMoLang3_001_Es_D.png",
+              "mask": null
+            },
+            "MI_Dem_EMoLang3_001_By": {
+              "baseColor": "forms/Dem_Daemo3_001/tex/T_Dem_EMoLang3_001_By_D.png",
+              "mask": "forms/Dem_Daemo3_001/tex/T_Dem_EMoLang3_001_By_M.png"
+            },
+            "MI_Dem_EMoLang3_001_By1": {
+              "baseColor": "forms/Dem_Daemo3_001/tex/T_Dem_EMoLang3_001_By_D.png",
+              "mask": "forms/Dem_Daemo3_001/tex/T_Dem_EMoLang3_001_By_M.png"
+            }
+          }
+        },
+        {
+          "id": "shiny",
+          "name": "异色",
+          "materials": {
+            "MI_Dem_EMoLang3_001_Es": {
+              "baseColor": "forms/Dem_Daemo3_001/tex/T_Dem_EMoLang3_101_Es_D.png",
+              "mask": null
+            },
+            "MI_Dem_EMoLang3_001_By": {
+              "baseColor": "forms/Dem_Daemo3_001/tex/T_Dem_EMoLang3_101_By_D.png",
+              "mask": "forms/Dem_Daemo3_001/tex/T_Dem_EMoLang3_101_By_M.png"
+            },
+            "MI_Dem_EMoLang3_001_By1": {
+              "baseColor": "forms/Dem_Daemo3_001/tex/T_Dem_EMoLang3_101_By_D.png",
+              "mask": "forms/Dem_Daemo3_001/tex/T_Dem_EMoLang3_001_By_M.png"
+            }
+          }
+        }
+      ],
+      "anchors": {
+        "root": "Root",
+        "pelvis": "Bip001-Pelvis",
+        "neck": "Bip001-Neck",
+        "head": "Bip001-Head",
+        "headTip": "Bip001-HeadNub",
+        "mouth": "Bip001-Head",
+        "leftFoot": "Bip001-L-Foot",
+        "rightFoot": "Bip001-R-Foot"
+      },
+      "animations": {
+        "slots": {
+          "idle": "Idle",
+          "walk": "Walk",
+          "run": "Run",
+          "jump": "Jump",
+          "fall": "JumpFall",
+          "land": "Landing",
+          "landHeavy": "Stun",
+          "drag": "SwimIdle",
+          "sleepStart": "SleepStart",
+          "sleepLoop": "SleepLoop",
+          "sleepEnd": "SleepEnd",
+          "sleepStand": "SleepStand",
+          "happy": "Happy",
+          "relax": "Relax",
+          "sad": "Sad",
+          "shock": "Shock",
+          "alert": "Alert",
+          "anger": "Anger",
+          "fear": "Fear",
+          "show": "Show",
+          "callOut": "CallOut",
+          "stun": "Stun",
+          "hit": "Hit2",
+          "skill1": "Skill1Loop",
+          "skill2": "Skill2Loop1",
+          "skill3Start": "Skill3Start",
+          "skill3Loop": "Skill3Loop",
+          "skill3End": "Skill3End",
+          "die": "Die",
+          "swim": "Swim",
+          "askPat": "AskPat"
+        },
+        "allClips": [
+          {
+            "name": "LookBase",
+            "durationMs": 167
+          },
+          {
+            "name": "LookDown",
+            "durationMs": 167
+          },
+          {
+            "name": "LookLeft",
+            "durationMs": 167
+          },
+          {
+            "name": "LookRight",
+            "durationMs": 167
+          },
+          {
+            "name": "LookUp",
+            "durationMs": 167
+          },
+          {
+            "name": "Alert",
+            "durationMs": 3333
+          },
+          {
+            "name": "Anger",
+            "durationMs": 1500
+          },
+          {
+            "name": "Fear",
+            "durationMs": 1500
+          },
+          {
+            "name": "Happy",
+            "durationMs": 1500
+          },
+          {
+            "name": "MoveL",
+            "durationMs": 1300
+          },
+          {
+            "name": "MoveR",
+            "durationMs": 1233
+          },
+          {
+            "name": "Relax",
+            "durationMs": 5100
+          },
+          {
+            "name": "Sad",
+            "durationMs": 1500
+          },
+          {
+            "name": "Shock",
+            "durationMs": 1500
+          },
+          {
+            "name": "Show",
+            "durationMs": 1500
+          },
+          {
+            "name": "SleepEnd",
+            "durationMs": 1600
+          },
+          {
+            "name": "SleepLoop",
+            "durationMs": 3067
+          },
+          {
+            "name": "SleepStand",
+            "durationMs": 1333
+          },
+          {
+            "name": "SleepStart",
+            "durationMs": 1100
+          },
+          {
+            "name": "Stun",
+            "durationMs": 4133
+          },
+          {
+            "name": "Attack1",
+            "durationMs": 2033
+          },
+          {
+            "name": "Attack1Alt",
+            "durationMs": 233
+          },
+          {
+            "name": "Attack1End",
+            "durationMs": 1400
+          },
+          {
+            "name": "Attack1Start",
+            "durationMs": 633
+          },
+          {
+            "name": "Attack2",
+            "durationMs": 2133
+          },
+          {
+            "name": "BossSkill1End",
+            "durationMs": 2333
+          },
+          {
+            "name": "BossSkill1Start",
+            "durationMs": 700
+          },
+          {
+            "name": "BossAttack1",
+            "durationMs": 1667
+          },
+          {
+            "name": "CallOut",
+            "durationMs": 1500
+          },
+          {
+            "name": "Die",
+            "durationMs": 2200
+          },
+          {
+            "name": "Hit1",
+            "durationMs": 1000
+          },
+          {
+            "name": "Hit1Additive",
+            "durationMs": 1000
+          },
+          {
+            "name": "Hit2",
+            "durationMs": 1667
+          },
+          {
+            "name": "Hit3",
+            "durationMs": 2667
+          },
+          {
+            "name": "Skill1End",
+            "durationMs": 1067
+          },
+          {
+            "name": "Skill1Loop",
+            "durationMs": 833
+          },
+          {
+            "name": "Skill1Start",
+            "durationMs": 500
+          },
+          {
+            "name": "Skill2End",
+            "durationMs": 1533
+          },
+          {
+            "name": "Skill2Loop1",
+            "durationMs": 700
+          },
+          {
+            "name": "Skill2Loop2",
+            "durationMs": 633
+          },
+          {
+            "name": "Skill2Start",
+            "durationMs": 400
+          },
+          {
+            "name": "Skill2Trans",
+            "durationMs": 333
+          },
+          {
+            "name": "Skill3End",
+            "durationMs": 900
+          },
+          {
+            "name": "Skill3Loop",
+            "durationMs": 667
+          },
+          {
+            "name": "Skill3Start",
+            "durationMs": 933
+          },
+          {
+            "name": "Skill4End",
+            "durationMs": 1500
+          },
+          {
+            "name": "Skill4Loop1",
+            "durationMs": 833
+          },
+          {
+            "name": "Skill4Loop2",
+            "durationMs": 567
+          },
+          {
+            "name": "Skill4Start",
+            "durationMs": 500
+          },
+          {
+            "name": "Skill4Trans",
+            "durationMs": 167
+          },
+          {
+            "name": "Skill5End",
+            "durationMs": 2267
+          },
+          {
+            "name": "Skill5Loop",
+            "durationMs": 700
+          },
+          {
+            "name": "Skill5Start",
+            "durationMs": 400
+          },
+          {
+            "name": "RideSwim",
+            "durationMs": 1200
+          },
+          {
+            "name": "Born",
+            "durationMs": 1733
+          },
+          {
+            "name": "Idle",
+            "durationMs": 8000
+          },
+          {
+            "name": "JumpFall",
+            "durationMs": 733
+          },
+          {
+            "name": "Run",
+            "durationMs": 533
+          },
+          {
+            "name": "SitDownEnd",
+            "durationMs": 1267
+          },
+          {
+            "name": "SitDownLoop",
+            "durationMs": 2000
+          },
+          {
+            "name": "SitDownStart",
+            "durationMs": 1067
+          },
+          {
+            "name": "SwimSlow",
+            "durationMs": 1867
+          },
+          {
+            "name": "Swim",
+            "durationMs": 1200
+          },
+          {
+            "name": "SwimIdle",
+            "durationMs": 2667
+          },
+          {
+            "name": "TurnL180",
+            "durationMs": 833
+          },
+          {
+            "name": "TurnL45",
+            "durationMs": 733
+          },
+          {
+            "name": "TurnR180",
+            "durationMs": 833
+          },
+          {
+            "name": "TurnR45",
+            "durationMs": 733
+          },
+          {
+            "name": "Walk",
+            "durationMs": 800
+          }
+        ]
+      },
+      "flows": {
+        "sleep": {
+          "enter": "SleepStart",
+          "loop": "SleepLoop",
+          "exit": "SleepEnd",
+          "standBy": "SleepStand",
+          "mandatoryExit": true
+        },
+        "requestPet": {
+          "enter": "Alert",
+          "loop": "Relax",
+          "exit": "Happy",
+          "mandatoryExit": false
+        },
+        "chargeSkill": {
+          "enter": "Skill3Start",
+          "loop": "Skill3Loop",
+          "exit": "Skill3End",
+          "mandatoryExit": true
+        }
+      },
+      "audio": {
+        "voice": {
+          "Alert": "audio/1d9a59f99b39469383741b01502789f344f16d52e613b9c36d5618da9953d879.wav",
+          "Anger": "audio/e50d3ac6b43378031156dbe3da8410f0e94cc8dec21739aaa51ce715ea6c83d8.wav",
+          "CallOut": "audio/eac8437617539dcbf655e4e8e5317444b43f9ff1d1327a05458d4e2fe6066abf.wav",
+          "Die": "audio/df48148d876a468d0848ab36fb16268319bef04cf0a55af7dcd2c28693da833f.wav",
+          "Fear": "audio/e63c8e7cef081d9d801b51c951f28f764ecefe2e2f004e2b615da39cb700e031.wav",
+          "Happy": "audio/5a291cf235b0ae693cb775cd08b01602f922bef6b570c6cb49a7668ccc5ddcfc.wav",
+          "Hit2": "audio/2da25c3e0b8e93b4822e312395076e02c218609ee24802e347de9a8f5f0ae9fc.wav",
+          "Hit3": "audio/40afaeb56f7e96fad543b1d4f5ba6d56b4913b03690717f7e95243b0a2c4ba41.wav",
+          "Relax": "audio/c804c9881f5b57835a4d5a4e901c01ada121020d179f8aa2aa33d73eced5647b.wav",
+          "Sad": "audio/f4c8e3cb1cac03ded0e3921c4eb92838e36f148e606b91ba4f398d7294a7309e.wav",
+          "Shock": "audio/936e40d58f97c1d2f1dcdf24c494dae7a1519bc23eddd83f7e2fd4bec1b805df.wav",
+          "Show": "audio/4ec6f44639464a8bf3bffa542fe90052459c390201eca760f292d20820becddb.wav",
+          "Skill1Loop": "audio/e8b5d3349c2140b18c735b0ce9615309041dabbfb827a4e1a2753993af2a7b02.wav",
+          "Skill2Loop1": "audio/ecb92a781837cdf719ae77221e8d9e42e12f70fa3feb3058287d091a600aac1e.wav",
+          "Skill3Loop": "audio/db6eb873de144f564f4b2cd8e9ad1f973249b82a3461cf87b68e3c6579627fcd.wav"
+        },
+        "sfx": {
+          "Alert": "audio/dea702619997e1f1870710da1efc05892010e0f97f811afafc1edf7bb1baf9d1.wav",
+          "Anger": "audio/f821a4e4778509fd789b46843725c2414f807d96f71fa379887b72a7b669bca9.wav",
+          "CallOut": "audio/4f84006295d4fe0dc50f955c33cb41b6c982d62cf9c44c661a7028aefe8b9178.wav",
+          "Fear": "audio/bde6dad0c156969ee23de9bbbca2a4b60c7bc28ae8580b23b2c94c663de46593.wav",
+          "Happy": "audio/caa96694e9286afe2009d604c4ed28c8a9201b71319ad53cbfdd6a9d7be377b6.wav",
+          "Hit2": "audio/cdb67209c7830e5242ecf36108a5749dfb2add6d2acfa02970e445aaa793a259.wav",
+          "Hit3": "audio/6ecc32b4ece694d021530b856dee9f909b4a47d4e20515d87c5b43c89da8bee1.wav",
+          "Relax": "audio/6a095b858817e23d7f45cae821d72f837b734e57fa99f798a7033658889a284c.wav",
+          "Sad": "audio/81b22c20d00dc46c55eef08a57c41f75add23b9ef7a8be0549905969a65cc020.wav",
+          "Shock": "audio/970dbc2fb3f2b9f41e55797b90bf0d00a9df01ccafe221300d75c9ecbbba1454.wav",
+          "Show": "audio/c03752a72b6a94a1c2604d4bf45a9c1737ad552cf331a5ae3fd5679f3d8cdbe0.wav",
+          "Skill1Loop": "audio/56d0230a8925c4d025a020fe6786d4bcc04a435fc14f6547ff85ad2a3ed6a271.wav",
+          "Skill2Loop1": "audio/34a8618f0c84c5b5eadde8e7500551aa9f8cdee6383091077ed1c42627523484.wav",
+          "Skill3Loop": "audio/38db0aac7880a38971e2f61a6909d3e8196da32697361ed82d1c8152665f219a.wav"
+        },
+        "format": "wav",
+        "defaultPitch": 1
+      }
+    },
+    {
+      "id": "Dem_EMoLangBo_001",
+      "name": "恶魔狼王",
+      "stage": 4,
+      "model": {
+        "glb": "forms/Dem_EMoLangBo_001/model.glb",
+        "scale": 1.7,
+        "heightCm": 168,
+        "yawOffsetDeg": 0,
+        "groundOffsetY": 0,
+        "shader": "toon",
+        "eyeMaterial": "MI_Dem_EMoLangBo_001_Es"
+      },
+      "variants": [
+        {
+          "id": "normal",
+          "name": "普通",
+          "materials": {
+            "MI_Dem_EMoLangBo_001_By": {
+              "baseColor": "forms/Dem_EMoLangBo_001/tex/T_Dem_EMoLangBo_001_By_D.png",
+              "mask": "forms/Dem_EMoLangBo_001/tex/T_Dem_EMoLangBo_001_By_M.png"
+            },
+            "MI_Dem_EMoLangBo_001_Es": {
+              "baseColor": "forms/Dem_EMoLangBo_001/tex/T_Dem_EMoLangBo_001_Es_D.png",
+              "mask": null
+            },
+            "MI_Dem_EMoLangBo_001_By1": {
+              "baseColor": "forms/Dem_EMoLangBo_001/tex/T_Dem_EMoLangBo_001_By1_D.png",
+              "mask": "forms/Dem_EMoLangBo_001/tex/T_Dem_EMoLangBo_001_By1_M.png"
+            }
+          }
+        },
+        {
+          "id": "shiny",
+          "name": "异色",
+          "materials": {
+            "MI_Dem_EMoLangBo_001_By": {
+              "baseColor": "forms/Dem_EMoLangBo_001/tex/T_Dem_EMoLangBo_101_By_D.png",
+              "mask": "forms/Dem_EMoLangBo_001/tex/T_Dem_EMoLangBo_001_By_M.png"
+            },
+            "MI_Dem_EMoLangBo_001_Es": {
+              "baseColor": "forms/Dem_EMoLangBo_001/tex/T_Dem_EMoLangBo_101_Es_D.png",
+              "mask": null
+            },
+            "MI_Dem_EMoLangBo_001_By1": {
+              "baseColor": "forms/Dem_EMoLangBo_001/tex/T_Dem_EMoLangBo_101_By1_D.png",
+              "mask": "forms/Dem_EMoLangBo_001/tex/T_Dem_EMoLangBo_001_By1_M.png"
+            }
+          }
+        }
+      ],
+      "anchors": {
+        "root": "Root",
+        "pelvis": "Bip001-Pelvis",
+        "neck": "Bip001-Neck",
+        "head": "Bip001-Head",
+        "headTip": "Bip001-HeadNub",
+        "mouth": "Bip001-Head",
+        "leftFoot": "Bip001-L-Foot",
+        "rightFoot": "Bip001-R-Foot"
+      },
+      "animations": {
+        "slots": {
+          "idle": "Idle",
+          "walk": "Walk",
+          "run": "Run",
+          "jump": "Jump",
+          "fall": "JumpFall",
+          "land": "Landing",
+          "landHeavy": "Stun",
+          "drag": "SwimIdle",
+          "sleepStart": "SleepStart",
+          "sleepLoop": "SleepLoop",
+          "sleepEnd": "SleepEnd",
+          "sleepStand": "SleepStand",
+          "happy": "Happy",
+          "relax": "Relax",
+          "sad": "Sad",
+          "shock": "Shock",
+          "alert": "Alert",
+          "anger": "Anger",
+          "fear": "Fear",
+          "show": "Show",
+          "callOut": "CallOut",
+          "stun": "Stun",
+          "hit": "Hit2",
+          "skill1": "Skill1Loop",
+          "skill2": "Skill2Loop1",
+          "skill3Start": "Skill3Start",
+          "skill3Loop": "Skill3Loop",
+          "skill3End": "Skill3End",
+          "die": "Die",
+          "swim": "Swim",
+          "askPat": "AskPat"
+        },
+        "allClips": [
+          {
+            "name": "LookBase",
+            "durationMs": 167
+          },
+          {
+            "name": "LookDown",
+            "durationMs": 167
+          },
+          {
+            "name": "LookLeft",
+            "durationMs": 167
+          },
+          {
+            "name": "LookRight",
+            "durationMs": 167
+          },
+          {
+            "name": "LookUp",
+            "durationMs": 167
+          },
+          {
+            "name": "Alert",
+            "durationMs": 3333
+          },
+          {
+            "name": "Anger",
+            "durationMs": 1500
+          },
+          {
+            "name": "Fear",
+            "durationMs": 1500
+          },
+          {
+            "name": "Happy",
+            "durationMs": 1500
+          },
+          {
+            "name": "MoveL",
+            "durationMs": 1300
+          },
+          {
+            "name": "MoveR",
+            "durationMs": 1233
+          },
+          {
+            "name": "Relax",
+            "durationMs": 5100
+          },
+          {
+            "name": "Sad",
+            "durationMs": 1500
+          },
+          {
+            "name": "Shock",
+            "durationMs": 1500
+          },
+          {
+            "name": "Show",
+            "durationMs": 1500
+          },
+          {
+            "name": "SleepEnd",
+            "durationMs": 1600
+          },
+          {
+            "name": "SleepLoop",
+            "durationMs": 3067
+          },
+          {
+            "name": "SleepStand",
+            "durationMs": 1333
+          },
+          {
+            "name": "SleepStart",
+            "durationMs": 1100
+          },
+          {
+            "name": "Stun",
+            "durationMs": 4133
+          },
+          {
+            "name": "Attack1",
+            "durationMs": 2033
+          },
+          {
+            "name": "Attack1Alt",
+            "durationMs": 233
+          },
+          {
+            "name": "Attack1End",
+            "durationMs": 1400
+          },
+          {
+            "name": "Attack1Start",
+            "durationMs": 633
+          },
+          {
+            "name": "Attack2",
+            "durationMs": 2133
+          },
+          {
+            "name": "BossSkill1End",
+            "durationMs": 2333
+          },
+          {
+            "name": "BossSkill1Start",
+            "durationMs": 700
+          },
+          {
+            "name": "BossAttack1",
+            "durationMs": 1667
+          },
+          {
+            "name": "CallOut",
+            "durationMs": 1500
+          },
+          {
+            "name": "Die",
+            "durationMs": 2200
+          },
+          {
+            "name": "Hit1",
+            "durationMs": 1000
+          },
+          {
+            "name": "Hit1Additive",
+            "durationMs": 1000
+          },
+          {
+            "name": "Hit2",
+            "durationMs": 1667
+          },
+          {
+            "name": "Hit3",
+            "durationMs": 2667
+          },
+          {
+            "name": "Skill1End",
+            "durationMs": 1067
+          },
+          {
+            "name": "Skill1Loop",
+            "durationMs": 833
+          },
+          {
+            "name": "Skill1Start",
+            "durationMs": 500
+          },
+          {
+            "name": "Skill2End",
+            "durationMs": 1533
+          },
+          {
+            "name": "Skill2Loop1",
+            "durationMs": 700
+          },
+          {
+            "name": "Skill2Loop2",
+            "durationMs": 633
+          },
+          {
+            "name": "Skill2Start",
+            "durationMs": 400
+          },
+          {
+            "name": "Skill2Trans",
+            "durationMs": 333
+          },
+          {
+            "name": "Skill3End",
+            "durationMs": 900
+          },
+          {
+            "name": "Skill3Loop",
+            "durationMs": 667
+          },
+          {
+            "name": "Skill3Start",
+            "durationMs": 933
+          },
+          {
+            "name": "Skill4End",
+            "durationMs": 1500
+          },
+          {
+            "name": "Skill4Loop1",
+            "durationMs": 833
+          },
+          {
+            "name": "Skill4Loop2",
+            "durationMs": 567
+          },
+          {
+            "name": "Skill4Start",
+            "durationMs": 500
+          },
+          {
+            "name": "Skill4Trans",
+            "durationMs": 167
+          },
+          {
+            "name": "Skill5End",
+            "durationMs": 2267
+          },
+          {
+            "name": "Skill5Loop",
+            "durationMs": 700
+          },
+          {
+            "name": "Skill5Start",
+            "durationMs": 400
+          },
+          {
+            "name": "RideSwim",
+            "durationMs": 1200
+          },
+          {
+            "name": "Born",
+            "durationMs": 1733
+          },
+          {
+            "name": "Idle",
+            "durationMs": 8000
+          },
+          {
+            "name": "JumpFall",
+            "durationMs": 733
+          },
+          {
+            "name": "Run",
+            "durationMs": 533
+          },
+          {
+            "name": "SitDownEnd",
+            "durationMs": 1267
+          },
+          {
+            "name": "SitDownLoop",
+            "durationMs": 2000
+          },
+          {
+            "name": "SitDownStart",
+            "durationMs": 1067
+          },
+          {
+            "name": "SwimSlow",
+            "durationMs": 1867
+          },
+          {
+            "name": "Swim",
+            "durationMs": 1200
+          },
+          {
+            "name": "SwimIdle",
+            "durationMs": 2667
+          },
+          {
+            "name": "TurnL180",
+            "durationMs": 833
+          },
+          {
+            "name": "TurnL45",
+            "durationMs": 733
+          },
+          {
+            "name": "TurnR180",
+            "durationMs": 833
+          },
+          {
+            "name": "TurnR45",
+            "durationMs": 733
+          },
+          {
+            "name": "Walk",
+            "durationMs": 800
+          }
+        ]
+      },
+      "flows": {
+        "sleep": {
+          "enter": "SleepStart",
+          "loop": "SleepLoop",
+          "exit": "SleepEnd",
+          "standBy": "SleepStand",
+          "mandatoryExit": true
+        },
+        "requestPet": {
+          "enter": "Alert",
+          "loop": "Relax",
+          "exit": "Happy",
+          "mandatoryExit": false
+        },
+        "chargeSkill": {
+          "enter": "Skill3Start",
+          "loop": "Skill3Loop",
+          "exit": "Skill3End",
+          "mandatoryExit": true
+        }
+      },
+      "audio": {
+        "voice": {
+          "Alert": "audio/1d9a59f99b39469383741b01502789f344f16d52e613b9c36d5618da9953d879.wav",
+          "Anger": "audio/e50d3ac6b43378031156dbe3da8410f0e94cc8dec21739aaa51ce715ea6c83d8.wav",
+          "CallOut": "audio/eac8437617539dcbf655e4e8e5317444b43f9ff1d1327a05458d4e2fe6066abf.wav",
+          "Die": "audio/df48148d876a468d0848ab36fb16268319bef04cf0a55af7dcd2c28693da833f.wav",
+          "Fear": "audio/e63c8e7cef081d9d801b51c951f28f764ecefe2e2f004e2b615da39cb700e031.wav",
+          "Happy": "audio/5a291cf235b0ae693cb775cd08b01602f922bef6b570c6cb49a7668ccc5ddcfc.wav",
+          "Hit2": "audio/2da25c3e0b8e93b4822e312395076e02c218609ee24802e347de9a8f5f0ae9fc.wav",
+          "Hit3": "audio/40afaeb56f7e96fad543b1d4f5ba6d56b4913b03690717f7e95243b0a2c4ba41.wav",
+          "Relax": "audio/c804c9881f5b57835a4d5a4e901c01ada121020d179f8aa2aa33d73eced5647b.wav",
+          "Sad": "audio/f4c8e3cb1cac03ded0e3921c4eb92838e36f148e606b91ba4f398d7294a7309e.wav",
+          "Shock": "audio/936e40d58f97c1d2f1dcdf24c494dae7a1519bc23eddd83f7e2fd4bec1b805df.wav",
+          "Show": "audio/4ec6f44639464a8bf3bffa542fe90052459c390201eca760f292d20820becddb.wav",
+          "Skill1Loop": "audio/e8b5d3349c2140b18c735b0ce9615309041dabbfb827a4e1a2753993af2a7b02.wav",
+          "Skill2Loop1": "audio/ecb92a781837cdf719ae77221e8d9e42e12f70fa3feb3058287d091a600aac1e.wav",
+          "Skill3Loop": "audio/db6eb873de144f564f4b2cd8e9ad1f973249b82a3461cf87b68e3c6579627fcd.wav"
+        },
+        "sfx": {
+          "Alert": "audio/dea702619997e1f1870710da1efc05892010e0f97f811afafc1edf7bb1baf9d1.wav",
+          "Anger": "audio/f821a4e4778509fd789b46843725c2414f807d96f71fa379887b72a7b669bca9.wav",
+          "CallOut": "audio/4f84006295d4fe0dc50f955c33cb41b6c982d62cf9c44c661a7028aefe8b9178.wav",
+          "Fear": "audio/bde6dad0c156969ee23de9bbbca2a4b60c7bc28ae8580b23b2c94c663de46593.wav",
+          "Happy": "audio/caa96694e9286afe2009d604c4ed28c8a9201b71319ad53cbfdd6a9d7be377b6.wav",
+          "Hit2": "audio/cdb67209c7830e5242ecf36108a5749dfb2add6d2acfa02970e445aaa793a259.wav",
+          "Hit3": "audio/6ecc32b4ece694d021530b856dee9f909b4a47d4e20515d87c5b43c89da8bee1.wav",
+          "Relax": "audio/6a095b858817e23d7f45cae821d72f837b734e57fa99f798a7033658889a284c.wav",
+          "Sad": "audio/81b22c20d00dc46c55eef08a57c41f75add23b9ef7a8be0549905969a65cc020.wav",
+          "Shock": "audio/970dbc2fb3f2b9f41e55797b90bf0d00a9df01ccafe221300d75c9ecbbba1454.wav",
+          "Show": "audio/c03752a72b6a94a1c2604d4bf45a9c1737ad552cf331a5ae3fd5679f3d8cdbe0.wav",
+          "Skill1Loop": "audio/56d0230a8925c4d025a020fe6786d4bcc04a435fc14f6547ff85ad2a3ed6a271.wav",
+          "Skill2Loop1": "audio/34a8618f0c84c5b5eadde8e7500551aa9f8cdee6383091077ed1c42627523484.wav",
+          "Skill3Loop": "audio/38db0aac7880a38971e2f61a6909d3e8196da32697361ed82d1c8152665f219a.wav"
+        },
+        "format": "wav",
+        "defaultPitch": 1
+      }
+    }
+  ],
+  "interaction": {
+    "pinch": {
+      "enabled": true,
+      "radiusPercent": 27,
+      "stretchPercent": 11,
+      "bounceMs": 480,
+      "protectEyeMaterial": "MI_Dem_EMoLang3_001_Es"
+    },
+    "musicReact": {
+      "enabled": true,
+      "style": "nod",
+      "sensitivity": 0.65
+    },
+    "progressivePlay": {
+      "enabled": true,
+      "decayDelayMs": 1500,
+      "stageThresholds": [
+        1,
+        40,
+        80
+      ]
+    }
+  },
+  "dialogue": {
+    "persona": "傲娇",
+    "lineGapSeconds": 4,
+    "bubbleMs": 2200,
+    "clickLines": [
+      "嗷呜——！",
+      "喂，别随随便便戳我的爪子！",
+      "看什么看？ // 我只是顺路在这里巡逻而已。"
+    ],
+    "idleLines": [
+      "呼……桌面边缘的风还挺舒服的。",
+      "你敲键盘敲了这么久，该活动一下肩膀了吧？",
+      "无聊……要不要丢个东西让我去捡？"
+    ],
+    "patLines": [
+      "唔……手法勉强及格吧。",
+      "哼，也就是看在你每天陪我的份上才让你摸的 // 尾巴？尾巴那是自己在晃！"
+    ],
+    "pinchLines": [
+      "唔哇——！别扯我的脸颊！",
+      "再捏就要变形了啦……松手！"
+    ],
+    "stage1Lines": [
+      "嗯？怎么突然摸得这么认真……",
+      "别、别一直顺着毛蹭啊。"
+    ],
+    "stage2Lines": [
+      "呼噜……好吧，稍微有点舒服……",
+      "喂，继续……别突然停下来。"
+    ],
+    "stage3Lines": [
+      "唔嗯……彻底拿你没办法了，想摸就多摸一会儿吧。"
+    ],
+    "fallbackLines": [
+      "欸？怎么突然停手了…… // 吊人胃口可是犯规的！"
+    ]
+  }
+}

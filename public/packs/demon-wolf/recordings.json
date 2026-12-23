@@ -1,0 +1,821 @@
+[
+  {
+    "file": "005-火神/voice_叫声/Alert_警觉.wav",
+    "clip": "Alert",
+    "channel": "voice",
+    "bytes": 395472,
+    "sha256": "8ed2a7df3a63e3b96520cb70cd679eb659eae272941dbdc156d2e0666c835d45"
+  },
+  {
+    "file": "005-火神/voice_叫声/Anger_生气.wav",
+    "clip": "Anger",
+    "channel": "voice",
+    "bytes": 204372,
+    "sha256": "ca679583d012be982eb6aa529b22c8970a7511eac669f7b8a82762ac31e587c7"
+  },
+  {
+    "file": "005-火神/voice_叫声/CallOut_召唤.wav",
+    "clip": "CallOut",
+    "channel": "voice",
+    "bytes": 212458,
+    "sha256": "8313646a005f46e8b5a38aec6fe7d6cf1221d7f3616ddf2e5cb4c933ce1c4135"
+  },
+  {
+    "file": "005-火神/voice_叫声/Die_倒地.wav",
+    "clip": "Die",
+    "channel": "voice",
+    "bytes": 248472,
+    "sha256": "6723ae56f45c20a841f2e4b24291ca6ba41f97274ef6d81964269b822c53bac9"
+  },
+  {
+    "file": "005-火神/voice_叫声/Fear_惊恐.wav",
+    "clip": "Fear",
+    "channel": "voice",
+    "bytes": 208782,
+    "sha256": "71d391afba6530a23ff0e9bce5aac586d16a79163765ded544b933ad49c5da37"
+  },
+  {
+    "file": "005-火神/voice_叫声/Happy_开心.wav",
+    "clip": "Happy",
+    "channel": "voice",
+    "bytes": 204372,
+    "sha256": "c7866476e8f8c1d6ac6f56cf7e36415c03bb613ee37503238f1cadca36f07a9c"
+  },
+  {
+    "file": "005-火神/voice_叫声/Hit2_受击.wav",
+    "clip": "Hit2",
+    "channel": "voice",
+    "bytes": 209518,
+    "sha256": "a800cd4df990e5c0ac61b6b64086b512077574f85bd1195caa58b66021ee506e"
+  },
+  {
+    "file": "005-火神/voice_叫声/Hit3_击倒.wav",
+    "clip": "Hit3",
+    "channel": "voice",
+    "bytes": 306538,
+    "sha256": "9a07cb6bd29aeea5dfb144f398516413d1c772f5d4cbfda96371279786c0f7cb"
+  },
+  {
+    "file": "005-火神/voice_叫声/Relax_放松.wav",
+    "clip": "Relax",
+    "channel": "voice",
+    "bytes": 514294,
+    "sha256": "966fc76db94d87c77faa49357fddec5a4e719cacb32edddb63cb04ed595b7000"
+  },
+  {
+    "file": "005-火神/voice_叫声/Sad_伤心.wav",
+    "clip": "Sad",
+    "channel": "voice",
+    "bytes": 210252,
+    "sha256": "1cdb58280740bb69cb07c1da39dcab10f2e62ba3e521b845900668e9f55f3709"
+  },
+  {
+    "file": "005-火神/voice_叫声/Shock_震惊.wav",
+    "clip": "Shock",
+    "channel": "voice",
+    "bytes": 208782,
+    "sha256": "a474ac340f289990f0339fb4acd2f9d2bccd02397871bab7f121a8a989f62f04"
+  },
+  {
+    "file": "005-火神/voice_叫声/Show_炫耀.wav",
+    "clip": "Show",
+    "channel": "voice",
+    "bytes": 210252,
+    "sha256": "3823487102d37446717743ad8c3abf48387f63bc701274ade928bd94fffb9a4f"
+  },
+  {
+    "file": "005-火神/voice_叫声/Skill1Loop_技能一.wav",
+    "clip": "Skill1Loop",
+    "channel": "voice",
+    "bytes": 314622,
+    "sha256": "137cdde0821916d2c352c3d0391a0de76b071635d19aa4976c8141b358b58bef"
+  },
+  {
+    "file": "005-火神/voice_叫声/Skill2Loop1_技能二.wav",
+    "clip": "Skill2Loop1",
+    "channel": "voice",
+    "bytes": 294042,
+    "sha256": "093e639e786935a34c43534e4f9b76dc4e05d58b96b73d0556a07a2b4cac6af7"
+  },
+  {
+    "file": "005-火神/voice_叫声/Skill3Loop_技能三.wav",
+    "clip": "Skill3Loop",
+    "channel": "voice",
+    "bytes": 311682,
+    "sha256": "d8a00cae18f86fcd73ebed8d6ad3aa8eb445f4d00d0703741f73648112d95395"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Alert_警觉.wav",
+    "clip": "Alert",
+    "channel": "sfx",
+    "bytes": 483912,
+    "sha256": "1b9046f497f573c4c3c978e2fcce7be38a62d1facaa5097c6c70cb5370011f87"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Anger_生气.wav",
+    "clip": "Anger",
+    "channel": "sfx",
+    "bytes": 237022,
+    "sha256": "96928b498d4ae6643a9a43d9ac667745637252ec23058d70014fafba9527ebed"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/CallOut_召唤.wav",
+    "clip": "CallOut",
+    "channel": "sfx",
+    "bytes": 251720,
+    "sha256": "382067e0c34c3c69275e9d14b678599fee38b2ed7ba2cc89526079e338bcae16"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Fear_惊恐.wav",
+    "clip": "Fear",
+    "channel": "sfx",
+    "bytes": 255264,
+    "sha256": "3bcb8756378991729ef2557a5e49be37b36f6fcd0adf387f55eb363f39d670de"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Happy_开心.wav",
+    "clip": "Happy",
+    "channel": "sfx",
+    "bytes": 274630,
+    "sha256": "b98d360ef6edc677f4fab5766a3a3242da16776861846975fc6c8989b6a9b529"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Hit2_受击.wav",
+    "clip": "Hit2",
+    "channel": "sfx",
+    "bytes": 250518,
+    "sha256": "c3d168c1bbcba0300ee0c33e9104841dd97c952742b922d2787149aac7fd9b51"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Hit3_击倒.wav",
+    "clip": "Hit3",
+    "channel": "sfx",
+    "bytes": 379302,
+    "sha256": "a643c499eb2b92fb1a40879e422caeedaeec377ed55450de9d8fe9388327974d"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Relax_放松.wav",
+    "clip": "Relax",
+    "channel": "sfx",
+    "bytes": 552544,
+    "sha256": "1a0cbd909e1935f3a65b505bb4f67b50c8fc76e0a764e634e770ae9e5fc66c3c"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Sad_伤心.wav",
+    "clip": "Sad",
+    "channel": "sfx",
+    "bytes": 279342,
+    "sha256": "dcc743bc58c9ea4f13aee64f14d591a0825b70b4f30d56bb76caa4b8cbada710"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Shock_震惊.wav",
+    "clip": "Shock",
+    "channel": "sfx",
+    "bytes": 170906,
+    "sha256": "2d7207f3a436e319491a992ef936a724cf2ee9ed5cdb2f295352a6c6c31ebbf4"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Show_炫耀.wav",
+    "clip": "Show",
+    "channel": "sfx",
+    "bytes": 264410,
+    "sha256": "e7a1c21191ffa17e00bdf9f3324daea980d731ab7bb0c09cb2f7a1a0d6681580"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Skill1Loop_技能一.wav",
+    "clip": "Skill1Loop",
+    "channel": "sfx",
+    "bytes": 351870,
+    "sha256": "40fee5cc40e834b1134c3e6ccf4def10e62d2ceceb737bf986888eb568828f37"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Skill2Loop1_技能二.wav",
+    "clip": "Skill2Loop1",
+    "channel": "sfx",
+    "bytes": 414036,
+    "sha256": "519cf774fe8ac0535b4b80f42e7b39b0e485525e358b26bec6ca0ecd757133fb"
+  },
+  {
+    "file": "005-火神/sfx_动作音效/Skill3Loop_技能三.wav",
+    "clip": "Skill3Loop",
+    "channel": "sfx",
+    "bytes": 346512,
+    "sha256": "6c4b2b5c5da65ce4ea6f6df82a04146dbf88ca3834677f6c127452c4ef5d8e24"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Alert_警觉.wav",
+    "clip": "Alert",
+    "channel": "voice",
+    "bytes": 395472,
+    "sha256": "8ed2a7df3a63e3b96520cb70cd679eb659eae272941dbdc156d2e0666c835d45"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Anger_生气.wav",
+    "clip": "Anger",
+    "channel": "voice",
+    "bytes": 204372,
+    "sha256": "ca679583d012be982eb6aa529b22c8970a7511eac669f7b8a82762ac31e587c7"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/CallOut_召唤.wav",
+    "clip": "CallOut",
+    "channel": "voice",
+    "bytes": 212458,
+    "sha256": "8313646a005f46e8b5a38aec6fe7d6cf1221d7f3616ddf2e5cb4c933ce1c4135"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Die_倒地.wav",
+    "clip": "Die",
+    "channel": "voice",
+    "bytes": 248472,
+    "sha256": "6723ae56f45c20a841f2e4b24291ca6ba41f97274ef6d81964269b822c53bac9"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Fear_惊恐.wav",
+    "clip": "Fear",
+    "channel": "voice",
+    "bytes": 208782,
+    "sha256": "71d391afba6530a23ff0e9bce5aac586d16a79163765ded544b933ad49c5da37"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Happy_开心.wav",
+    "clip": "Happy",
+    "channel": "voice",
+    "bytes": 204372,
+    "sha256": "c7866476e8f8c1d6ac6f56cf7e36415c03bb613ee37503238f1cadca36f07a9c"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Hit2_受击.wav",
+    "clip": "Hit2",
+    "channel": "voice",
+    "bytes": 209518,
+    "sha256": "a800cd4df990e5c0ac61b6b64086b512077574f85bd1195caa58b66021ee506e"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Hit3_击倒.wav",
+    "clip": "Hit3",
+    "channel": "voice",
+    "bytes": 306538,
+    "sha256": "9a07cb6bd29aeea5dfb144f398516413d1c772f5d4cbfda96371279786c0f7cb"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Relax_放松.wav",
+    "clip": "Relax",
+    "channel": "voice",
+    "bytes": 514294,
+    "sha256": "966fc76db94d87c77faa49357fddec5a4e719cacb32edddb63cb04ed595b7000"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Sad_伤心.wav",
+    "clip": "Sad",
+    "channel": "voice",
+    "bytes": 210252,
+    "sha256": "1cdb58280740bb69cb07c1da39dcab10f2e62ba3e521b845900668e9f55f3709"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Shock_震惊.wav",
+    "clip": "Shock",
+    "channel": "voice",
+    "bytes": 208782,
+    "sha256": "a474ac340f289990f0339fb4acd2f9d2bccd02397871bab7f121a8a989f62f04"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Show_炫耀.wav",
+    "clip": "Show",
+    "channel": "voice",
+    "bytes": 210252,
+    "sha256": "3823487102d37446717743ad8c3abf48387f63bc701274ade928bd94fffb9a4f"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Skill1Loop_技能一.wav",
+    "clip": "Skill1Loop",
+    "channel": "voice",
+    "bytes": 314622,
+    "sha256": "137cdde0821916d2c352c3d0391a0de76b071635d19aa4976c8141b358b58bef"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Skill2Loop1_技能二.wav",
+    "clip": "Skill2Loop1",
+    "channel": "voice",
+    "bytes": 294042,
+    "sha256": "093e639e786935a34c43534e4f9b76dc4e05d58b96b73d0556a07a2b4cac6af7"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/voice_叫声/Skill3Loop_技能三.wav",
+    "clip": "Skill3Loop",
+    "channel": "voice",
+    "bytes": 311682,
+    "sha256": "d8a00cae18f86fcd73ebed8d6ad3aa8eb445f4d00d0703741f73648112d95395"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Alert_警觉.wav",
+    "clip": "Alert",
+    "channel": "sfx",
+    "bytes": 483912,
+    "sha256": "1b9046f497f573c4c3c978e2fcce7be38a62d1facaa5097c6c70cb5370011f87"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Anger_生气.wav",
+    "clip": "Anger",
+    "channel": "sfx",
+    "bytes": 237022,
+    "sha256": "96928b498d4ae6643a9a43d9ac667745637252ec23058d70014fafba9527ebed"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/CallOut_召唤.wav",
+    "clip": "CallOut",
+    "channel": "sfx",
+    "bytes": 251720,
+    "sha256": "382067e0c34c3c69275e9d14b678599fee38b2ed7ba2cc89526079e338bcae16"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Fear_惊恐.wav",
+    "clip": "Fear",
+    "channel": "sfx",
+    "bytes": 255264,
+    "sha256": "3bcb8756378991729ef2557a5e49be37b36f6fcd0adf387f55eb363f39d670de"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Happy_开心.wav",
+    "clip": "Happy",
+    "channel": "sfx",
+    "bytes": 274630,
+    "sha256": "b98d360ef6edc677f4fab5766a3a3242da16776861846975fc6c8989b6a9b529"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Hit2_受击.wav",
+    "clip": "Hit2",
+    "channel": "sfx",
+    "bytes": 250518,
+    "sha256": "c3d168c1bbcba0300ee0c33e9104841dd97c952742b922d2787149aac7fd9b51"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Hit3_击倒.wav",
+    "clip": "Hit3",
+    "channel": "sfx",
+    "bytes": 379302,
+    "sha256": "a643c499eb2b92fb1a40879e422caeedaeec377ed55450de9d8fe9388327974d"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Relax_放松.wav",
+    "clip": "Relax",
+    "channel": "sfx",
+    "bytes": 552544,
+    "sha256": "1a0cbd909e1935f3a65b505bb4f67b50c8fc76e0a764e634e770ae9e5fc66c3c"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Sad_伤心.wav",
+    "clip": "Sad",
+    "channel": "sfx",
+    "bytes": 279342,
+    "sha256": "dcc743bc58c9ea4f13aee64f14d591a0825b70b4f30d56bb76caa4b8cbada710"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Shock_震惊.wav",
+    "clip": "Shock",
+    "channel": "sfx",
+    "bytes": 170906,
+    "sha256": "2d7207f3a436e319491a992ef936a724cf2ee9ed5cdb2f295352a6c6c31ebbf4"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Show_炫耀.wav",
+    "clip": "Show",
+    "channel": "sfx",
+    "bytes": 264410,
+    "sha256": "e7a1c21191ffa17e00bdf9f3324daea980d731ab7bb0c09cb2f7a1a0d6681580"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Skill1Loop_技能一.wav",
+    "clip": "Skill1Loop",
+    "channel": "sfx",
+    "bytes": 351870,
+    "sha256": "40fee5cc40e834b1134c3e6ccf4def10e62d2ceceb737bf986888eb568828f37"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Skill2Loop1_技能二.wav",
+    "clip": "Skill2Loop1",
+    "channel": "sfx",
+    "bytes": 414036,
+    "sha256": "519cf774fe8ac0535b4b80f42e7b39b0e485525e358b26bec6ca0ecd757133fb"
+  },
+  {
+    "file": "005-火神_陪伴阿布的样子/sfx_动作音效/Skill3Loop_技能三.wav",
+    "clip": "Skill3Loop",
+    "channel": "sfx",
+    "bytes": 346512,
+    "sha256": "6c4b2b5c5da65ce4ea6f6df82a04146dbf88ca3834677f6c127452c4ef5d8e24"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Alert_警觉.wav",
+    "clip": "Alert",
+    "channel": "voice",
+    "bytes": 258010,
+    "sha256": "1d9a59f99b39469383741b01502789f344f16d52e613b9c36d5618da9953d879"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Anger_生气.wav",
+    "clip": "Anger",
+    "channel": "voice",
+    "bytes": 112876,
+    "sha256": "e50d3ac6b43378031156dbe3da8410f0e94cc8dec21739aaa51ce715ea6c83d8"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/CallOut_召唤.wav",
+    "clip": "CallOut",
+    "channel": "voice",
+    "bytes": 120312,
+    "sha256": "eac8437617539dcbf655e4e8e5317444b43f9ff1d1327a05458d4e2fe6066abf"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Die_倒地.wav",
+    "clip": "Die",
+    "channel": "voice",
+    "bytes": 151184,
+    "sha256": "df48148d876a468d0848ab36fb16268319bef04cf0a55af7dcd2c28693da833f"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Fear_惊恐.wav",
+    "clip": "Fear",
+    "channel": "voice",
+    "bytes": 115840,
+    "sha256": "e63c8e7cef081d9d801b51c951f28f764ecefe2e2f004e2b615da39cb700e031"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Happy_开心.wav",
+    "clip": "Happy",
+    "channel": "voice",
+    "bytes": 126002,
+    "sha256": "5a291cf235b0ae693cb775cd08b01602f922bef6b570c6cb49a7668ccc5ddcfc"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Hit2_受击.wav",
+    "clip": "Hit2",
+    "channel": "voice",
+    "bytes": 141536,
+    "sha256": "2da25c3e0b8e93b4822e312395076e02c218609ee24802e347de9a8f5f0ae9fc"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Hit3_击倒.wav",
+    "clip": "Hit3",
+    "channel": "voice",
+    "bytes": 228308,
+    "sha256": "40afaeb56f7e96fad543b1d4f5ba6d56b4913b03690717f7e95243b0a2c4ba41"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Relax_放松.wav",
+    "clip": "Relax",
+    "channel": "voice",
+    "bytes": 350216,
+    "sha256": "c804c9881f5b57835a4d5a4e901c01ada121020d179f8aa2aa33d73eced5647b"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Sad_伤心.wav",
+    "clip": "Sad",
+    "channel": "voice",
+    "bytes": 89106,
+    "sha256": "f4c8e3cb1cac03ded0e3921c4eb92838e36f148e606b91ba4f398d7294a7309e"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Shock_震惊.wav",
+    "clip": "Shock",
+    "channel": "voice",
+    "bytes": 118646,
+    "sha256": "936e40d58f97c1d2f1dcdf24c494dae7a1519bc23eddd83f7e2fd4bec1b805df"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Show_炫耀.wav",
+    "clip": "Show",
+    "channel": "voice",
+    "bytes": 144500,
+    "sha256": "4ec6f44639464a8bf3bffa542fe90052459c390201eca760f292d20820becddb"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Skill1Loop_技能一.wav",
+    "clip": "Skill1Loop",
+    "channel": "voice",
+    "bytes": 203046,
+    "sha256": "e8b5d3349c2140b18c735b0ce9615309041dabbfb827a4e1a2753993af2a7b02"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Skill2Loop1_技能二.wav",
+    "clip": "Skill2Loop1",
+    "channel": "voice",
+    "bytes": 221768,
+    "sha256": "ecb92a781837cdf719ae77221e8d9e42e12f70fa3feb3058287d091a600aac1e"
+  },
+  {
+    "file": "131-恶魔狼/voice_叫声/Skill3Loop_技能三.wav",
+    "clip": "Skill3Loop",
+    "channel": "voice",
+    "bytes": 212084,
+    "sha256": "db6eb873de144f564f4b2cd8e9ad1f973249b82a3461cf87b68e3c6579627fcd"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Alert_警觉.wav",
+    "clip": "Alert",
+    "channel": "sfx",
+    "bytes": 311682,
+    "sha256": "dea702619997e1f1870710da1efc05892010e0f97f811afafc1edf7bb1baf9d1"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Anger_生气.wav",
+    "clip": "Anger",
+    "channel": "sfx",
+    "bytes": 149982,
+    "sha256": "f821a4e4778509fd789b46843725c2414f807d96f71fa379887b72a7b669bca9"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/CallOut_召唤.wav",
+    "clip": "CallOut",
+    "channel": "sfx",
+    "bytes": 135282,
+    "sha256": "4f84006295d4fe0dc50f955c33cb41b6c982d62cf9c44c661a7028aefe8b9178"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Fear_惊恐.wav",
+    "clip": "Fear",
+    "channel": "sfx",
+    "bytes": 173502,
+    "sha256": "bde6dad0c156969ee23de9bbbca2a4b60c7bc28ae8580b23b2c94c663de46593"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Happy_开心.wav",
+    "clip": "Happy",
+    "channel": "sfx",
+    "bytes": 149982,
+    "sha256": "caa96694e9286afe2009d604c4ed28c8a9201b71319ad53cbfdd6a9d7be377b6"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Hit2_受击.wav",
+    "clip": "Hit2",
+    "channel": "sfx",
+    "bytes": 149982,
+    "sha256": "cdb67209c7830e5242ecf36108a5749dfb2add6d2acfa02970e445aaa793a259"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Hit3_击倒.wav",
+    "clip": "Hit3",
+    "channel": "sfx",
+    "bytes": 238182,
+    "sha256": "6ecc32b4ece694d021530b856dee9f909b4a47d4e20515d87c5b43c89da8bee1"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Relax_放松.wav",
+    "clip": "Relax",
+    "channel": "sfx",
+    "bytes": 479262,
+    "sha256": "6a095b858817e23d7f45cae821d72f837b734e57fa99f798a7033658889a284c"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Sad_伤心.wav",
+    "clip": "Sad",
+    "channel": "sfx",
+    "bytes": 155862,
+    "sha256": "81b22c20d00dc46c55eef08a57c41f75add23b9ef7a8be0549905969a65cc020"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Shock_震惊.wav",
+    "clip": "Shock",
+    "channel": "sfx",
+    "bytes": 155862,
+    "sha256": "970dbc2fb3f2b9f41e55797b90bf0d00a9df01ccafe221300d75c9ecbbba1454"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Show_炫耀.wav",
+    "clip": "Show",
+    "channel": "sfx",
+    "bytes": 179382,
+    "sha256": "c03752a72b6a94a1c2604d4bf45a9c1737ad552cf331a5ae3fd5679f3d8cdbe0"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Skill1Loop_技能一.wav",
+    "clip": "Skill1Loop",
+    "channel": "sfx",
+    "bytes": 208782,
+    "sha256": "56d0230a8925c4d025a020fe6786d4bcc04a435fc14f6547ff85ad2a3ed6a271"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Skill2Loop1_技能二.wav",
+    "clip": "Skill2Loop1",
+    "channel": "sfx",
+    "bytes": 317562,
+    "sha256": "34a8618f0c84c5b5eadde8e7500551aa9f8cdee6383091077ed1c42627523484"
+  },
+  {
+    "file": "131-恶魔狼/sfx_动作音效/Skill3Loop_技能三.wav",
+    "clip": "Skill3Loop",
+    "channel": "sfx",
+    "bytes": 232302,
+    "sha256": "38db0aac7880a38971e2f61a6909d3e8196da32697361ed82d1c8152665f219a"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Alert_警觉.wav",
+    "clip": "Alert",
+    "channel": "voice",
+    "bytes": 491316,
+    "sha256": "7fd7b288f9fd4c82fd53d6104dd9d34e3b500c70b5e8a5ed19ab1af518dd0bef"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Anger_生气.wav",
+    "clip": "Anger",
+    "channel": "voice",
+    "bytes": 212076,
+    "sha256": "6cc1e35a7c07af09aa530ad7bbe607399972460ab6843201e24348ffdd4c96f6"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/CallOut_召唤.wav",
+    "clip": "CallOut",
+    "channel": "voice",
+    "bytes": 212076,
+    "sha256": "d55a40e066d406665c6b89f5f94116b5056840b3335065d3daa8c5a0d7fe8cba"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Die_倒地.wav",
+    "clip": "Die",
+    "channel": "voice",
+    "bytes": 341376,
+    "sha256": "ed3464d8a09ae0a6a390e4c3e5e1de8f265e82f2afece6a05c1276195dc0868e"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Fear_惊恐.wav",
+    "clip": "Fear",
+    "channel": "voice",
+    "bytes": 212076,
+    "sha256": "4247bd058ccf8bfc20c92889b2fc8a0c25cafd78a2de8e2149b6e991dd9e21b2"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Happy_开心.wav",
+    "clip": "Happy",
+    "channel": "voice",
+    "bytes": 212076,
+    "sha256": "b89aa7826000e238a1db666b9785934133193eff9e805623b834d4118442d2dd"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Hit2_受击.wav",
+    "clip": "Hit2",
+    "channel": "voice",
+    "bytes": 256704,
+    "sha256": "8642e6e12b9fa614b83a1e207e122b1508bcfa398f89db5f06bb4a8add7ca6f0"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Hit3_击倒.wav",
+    "clip": "Hit3",
+    "channel": "voice",
+    "bytes": 317562,
+    "sha256": "f31236bdc83379bd2eb3cb0fed4148573659c90320342ae8a26657fa9a3ee47b"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Relax_放松.wav",
+    "clip": "Relax",
+    "channel": "voice",
+    "bytes": 835296,
+    "sha256": "e16c37c8f693a440f2608ce6c8ef4d9fc4f83b30bb6e8b5f434ea6016564df57"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Sad_伤心.wav",
+    "clip": "Sad",
+    "channel": "voice",
+    "bytes": 212076,
+    "sha256": "2ecd33f4a440b3f880f7103acaaf83d69f25d5b9056801f32057c50a663e4280"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Shock_震惊.wav",
+    "clip": "Shock",
+    "channel": "voice",
+    "bytes": 212076,
+    "sha256": "55f404c57430552540332acef29986e26615714b0b1d9b46bc1d02b8997104ac"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Show_炫耀.wav",
+    "clip": "Show",
+    "channel": "voice",
+    "bytes": 212076,
+    "sha256": "ed05e53fd697649279117d3ef04a8538a3e9eb368741aa945ba096103a02c765"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Skill1Loop_技能一.wav",
+    "clip": "Skill1Loop",
+    "channel": "voice",
+    "bytes": 344022,
+    "sha256": "d804ae5db23e9e859bd23f3c3e7e3ae6969babe1d71f6a91018b1eae1bd21ecc"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Skill2Loop1_技能二.wav",
+    "clip": "Skill2Loop1",
+    "channel": "voice",
+    "bytes": 640904,
+    "sha256": "678112baf0dc7ac8abcc2ba000527f2dd0bf26143df3a8b6f0e6ac13336c1469"
+  },
+  {
+    "file": "469-冥古龙/voice_叫声/Skill3Loop_技能三.wav",
+    "clip": "Skill3Loop",
+    "channel": "voice",
+    "bytes": 408674,
+    "sha256": "8b8b920b0c09d5ecbddfacffc7c6e2345677ec8b4076b6edba247f9a018eb07a"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Alert_警觉.wav",
+    "clip": "Alert",
+    "channel": "sfx",
+    "bytes": 484260,
+    "sha256": "f1f9efe001d4910c5077618ff7616fdcdc24d7ba1d743471d7e77f8093ecf7b1"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Anger_生气.wav",
+    "clip": "Anger",
+    "channel": "sfx",
+    "bytes": 205020,
+    "sha256": "8d8dd23f1a6b7674b3c27e8d6bb68375bb1557bbc2c8c98b8cbbd7cce467f942"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/CallOut_召唤.wav",
+    "clip": "CallOut",
+    "channel": "sfx",
+    "bytes": 205020,
+    "sha256": "89036976adb0512cf4f6e4a325b17c9f9474fd9ac95384f6f34623db46949a94"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Die_倒地.wav",
+    "clip": "Die",
+    "channel": "sfx",
+    "bytes": 334320,
+    "sha256": "20bd165fb504bc9794f9fa9f549d873afb0020ffabf95bb5ab202e670346ebd3"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Fear_惊恐.wav",
+    "clip": "Fear",
+    "channel": "sfx",
+    "bytes": 205020,
+    "sha256": "3b47996d744dc7b2126707c64dcdbb8b626c2f1b42f0e39b565965278560ff72"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Happy_开心.wav",
+    "clip": "Happy",
+    "channel": "sfx",
+    "bytes": 205020,
+    "sha256": "c9c60f5ef25555fbe6a836ac2b8e8f7fa3bec42383609a13a3975329c9a8c906"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Hit2_受击.wav",
+    "clip": "Hit2",
+    "channel": "sfx",
+    "bytes": 259350,
+    "sha256": "384f4dcc1f5a78d8ef1f1ba5a28a9cd4e515290c8fc006cf69d0d2ab0a753332"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Hit3_击倒.wav",
+    "clip": "Hit3",
+    "channel": "sfx",
+    "bytes": 316680,
+    "sha256": "00ee7335c6b272fd01c98903a298cddd2de8fcbc8c7d77612f3cfeb9450c1987"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Relax_放松.wav",
+    "clip": "Relax",
+    "channel": "sfx",
+    "bytes": 828240,
+    "sha256": "9dc75e3a17b430f17be7c9a0c20acad14a9e48a4b7adf164f12c260f90ba428b"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Sad_伤心.wav",
+    "clip": "Sad",
+    "channel": "sfx",
+    "bytes": 205020,
+    "sha256": "989498b23b11efcbf23e301adc11a1828ad8e76058718ec7f225b93ae183458b"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Shock_震惊.wav",
+    "clip": "Shock",
+    "channel": "sfx",
+    "bytes": 205020,
+    "sha256": "ff57c069ff9b8144b50979fabdd95820e3212a7b578bbdc3faa155aa28a57d62"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Show_炫耀.wav",
+    "clip": "Show",
+    "channel": "sfx",
+    "bytes": 205020,
+    "sha256": "dae4c4a6684f06b770f718603ccf1aa7b16edc804cee48c74d8f11b00efcb7c5"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Skill1Loop_技能一.wav",
+    "clip": "Skill1Loop",
+    "channel": "sfx",
+    "bytes": 343140,
+    "sha256": "2a57d8f7e340f9f94c07817439bb9e14b080e9aaece0276cb2e5ffbc9200d27f"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Skill2Loop1_技能二.wav",
+    "clip": "Skill2Loop1",
+    "channel": "sfx",
+    "bytes": 640022,
+    "sha256": "8bbde48efcab6c15dab7f0181a92657364f0976e9221756dff69c0f16689c2d1"
+  },
+  {
+    "file": "469-冥古龙/sfx_动作音效/Skill3Loop_技能三.wav",
+    "clip": "Skill3Loop",
+    "channel": "sfx",
+    "bytes": 407792,
+    "sha256": "e763aefc6206fe2611f721be16d7d3d6d1eb26ded031bc3661bfaa62607162e5"
+  }
+]

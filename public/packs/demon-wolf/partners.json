@@ -1,0 +1,1963 @@
+[
+  {
+    "id": "Fir_XiaoHuoMiao3_001",
+    "name": "火神",
+    "stage": 3,
+    "accent": "#ff975c",
+    "bones": [
+      "Root",
+      "locator_weapon_1",
+      "locator_pos",
+      "Bip001",
+      "Bip001-Pelvis",
+      "Bip001-Spine",
+      "Bip001-Spine1",
+      "Bip001-Neck",
+      "Bip001-Head",
+      "Bone047",
+      "Bone008",
+      "Bone037",
+      "Bone039",
+      "Bone040",
+      "Bone042",
+      "Bone043",
+      "Bone065",
+      "Bone007",
+      "Bone051",
+      "Bone049",
+      "Bone048",
+      "Bone107",
+      "Bone061",
+      "Bone104",
+      "Bip001-L-Clavicle",
+      "Bip001-L-UpperArm",
+      "Bip001-L-Forearm",
+      "Bip001-L-Hand",
+      "Bip001-L-Finger0",
+      "Bip001-L-Finger01",
+      "Bip001-L-Finger1",
+      "Bip001-L-Finger11",
+      "Bip001-L-Finger2",
+      "Bip001-L-Finger21",
+      "Bip001-L-Finger3",
+      "Bip001-L-Finger31",
+      "Bone112",
+      "Bone113",
+      "Bone069",
+      "Bone077",
+      "Bone078",
+      "Bone106",
+      "Bone101",
+      "Bone085",
+      "Bone086",
+      "Bone082",
+      "Bone092",
+      "Bip001-R-Clavicle",
+      "Bip001-R-UpperArm",
+      "Bip001-R-Forearm",
+      "Bip001-R-Hand",
+      "Bip001-R-Finger0",
+      "Bip001-R-Finger01",
+      "Bip001-R-Finger1",
+      "Bip001-R-Finger11",
+      "Bip001-R-Finger2",
+      "Bip001-R-Finger21",
+      "Bip001-R-Finger3",
+      "Bip001-R-Finger31",
+      "Bone109",
+      "Bone111",
+      "Bone089",
+      "Bone090",
+      "Bone080",
+      "Bone081",
+      "Bone108",
+      "Bone095",
+      "Bone096",
+      "Bone093",
+      "Bone094",
+      "Bone060",
+      "Bone003",
+      "Bone027",
+      "Bone014",
+      "Bone019",
+      "Bone016",
+      "Bone017",
+      "Bone028",
+      "Bone029",
+      "Bone030",
+      "Bone032",
+      "Bone035",
+      "Bone033",
+      "Bip001-L-Thigh",
+      "Bip001-L-Calf",
+      "Bip001-L-Foot",
+      "Bip001-L-Toe0",
+      "Bip001-R-Thigh",
+      "Bip001-R-Calf",
+      "Bip001-R-Foot",
+      "Bip001-R-Toe0",
+      "Bone059",
+      "Bone057",
+      "Bone055",
+      "Bone052",
+      "Bone001",
+      "Bone010",
+      "Bone011",
+      "Bone009",
+      "Bone013"
+    ],
+    "renamed": {
+      "Pos_LookBase": "LookBase",
+      "Pos_LookBase_Add": "LookBaseDelta",
+      "Pos_LookDown": "LookDown",
+      "Pos_LookLeft": "LookLeft",
+      "Pos_LookRight": "LookRight",
+      "Pos_LookUp": "LookUp",
+      "Common_Alert": "Alert",
+      "Common_Anger": "Anger",
+      "Common_Fear": "Fear",
+      "Common_Happy": "Happy",
+      "Common_Move_L": "MoveL",
+      "Common_Move_R": "MoveR",
+      "Common_Relax": "Relax",
+      "Common_Sad": "Sad",
+      "Common_Shock": "Shock",
+      "Common_Show": "Show",
+      "Common_Sleep_End": "SleepEnd",
+      "Common_Sleep_Loop": "SleepLoop",
+      "Common_Sleep_Stand": "SleepStand",
+      "Common_Sleep_Start": "SleepStart",
+      "Common_Stun": "Stun",
+      "Fight_Attack_1": "Attack1",
+      "Fight_Attack_1_1": "Attack1Alt",
+      "Fight_Attack_1_End": "Attack1End",
+      "Fight_Attack_1_Start": "Attack1Start",
+      "Fight_Attack_2": "Attack2",
+      "Fight_Boss_Attack_1": "BossAttack1",
+      "Fight_CallOut": "CallOut",
+      "Fight_Die": "Die",
+      "Fight_Hit_1": "Hit1",
+      "Fight_Hit_2": "Hit2",
+      "Fight_Hit_3": "Hit3",
+      "Fight_Skill_1_End": "Skill1End",
+      "Fight_Skill_1_Loop": "Skill1Loop",
+      "Fight_Skill_1_Start": "Skill1Start",
+      "Fight_Skill_2_End": "Skill2End",
+      "Fight_Skill_2_Loop_1": "Skill2Loop1",
+      "Fight_Skill_2_Loop_2": "Skill2Loop2",
+      "Fight_Skill_2_Start": "Skill2Start",
+      "Fight_Skill_2_Trans": "Skill2Trans",
+      "Fight_Skill_3_End": "Skill3End",
+      "Fight_Skill_3_Loop": "Skill3Loop",
+      "Fight_Skill_3_Start": "Skill3Start",
+      "Ride_Idle": "RideIdle",
+      "Ride_Idle_Twin": "RideIdleTwin",
+      "Ride_Run": "RideRun",
+      "Ride_Run_Twin": "RideRunTwin",
+      "Suits105_XiaoHuoMiao3_1_N_ZhaoHuan": "Suits105XiaoHuoMiao31NZhaoHuan",
+      "Suits105_XiaoHuoMiao3_CallOut": "Suits105XiaoHuoMiao3CallOut",
+      "Suits105_XiaoHuoMiao3_Fight_PVP_Win": "Suits105XiaoHuoMiao3FightPVPWin",
+      "Suits105_XiaoHuoMiao3_Fight_PVP_Win_Idle": "Suits105XiaoHuoMiao3FightPVPWinIdle",
+      "Suits105_XiaoHuoMiao3_Relax_1": "Suits105XiaoHuoMiao3Relax1",
+      "World_Born": "Born",
+      "World_Idle": "Idle",
+      "World_Run": "Run",
+      "World_Walk": "Walk"
+    },
+    "adapt": {
+      "BossSkill1End": "Skill3End",
+      "BossSkill1Start": "Skill3Start",
+      "Hit1Additive": "Hit1",
+      "Skill4End": "Skill3End",
+      "Skill4Loop1": "Skill3Loop",
+      "Skill4Loop2": "Skill3Loop",
+      "Skill4Start": "Skill3Start",
+      "Skill4Trans": "Skill2Trans",
+      "Skill5End": "Skill3End",
+      "Skill5Loop": "Skill3Loop",
+      "Skill5Start": "Skill3Start",
+      "RideSwim": "RideRun",
+      "JumpFall": "RideIdle",
+      "SitDownEnd": "Alert",
+      "SitDownLoop": "Idle",
+      "SitDownStart": "Relax",
+      "SwimSlow": "Walk",
+      "Swim": "Run",
+      "SwimIdle": "Idle",
+      "TurnL180": "MoveL",
+      "TurnL45": "MoveL",
+      "TurnR180": "MoveR",
+      "TurnR45": "MoveR",
+      "Jump": "CallOut",
+      "Landing": "Alert",
+      "AskPat": "Show",
+      "DragHold": "RideIdle"
+    },
+    "model": {
+      "glb": "forms/Fir_XiaoHuoMiao3_001/model.glb",
+      "scale": 1.3,
+      "heightCm": 168,
+      "yawOffsetDeg": 0,
+      "groundOffsetY": 0,
+      "shader": "toon",
+      "eyeMaterial": "MI_Fir_XiaoHuoMiao3_001_Es"
+    },
+    "variants": [
+      {
+        "id": "normal",
+        "name": "原生",
+        "materials": {}
+      }
+    ],
+    "anchors": {
+      "root": "Root",
+      "pelvis": "Bip001-Pelvis",
+      "neck": "Bip001-Neck",
+      "head": "Bip001-Head",
+      "headTip": "Bip001-HeadNub",
+      "mouth": "Bip001-Head",
+      "leftFoot": "Bip001-L-Foot",
+      "rightFoot": "Bip001-R-Foot"
+    },
+    "animations": {
+      "slots": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "run": "Run",
+        "jump": "Jump",
+        "fall": "JumpFall",
+        "land": "Landing",
+        "landHeavy": "Stun",
+        "drag": "SwimIdle",
+        "sleepStart": "SleepStart",
+        "sleepLoop": "SleepLoop",
+        "sleepEnd": "SleepEnd",
+        "sleepStand": "SleepStand",
+        "happy": "Happy",
+        "relax": "Relax",
+        "sad": "Sad",
+        "shock": "Shock",
+        "alert": "Alert",
+        "anger": "Anger",
+        "fear": "Fear",
+        "show": "Show",
+        "callOut": "CallOut",
+        "stun": "Stun",
+        "hit": "Hit2",
+        "skill1": "Skill1Loop",
+        "skill2": "Skill2Loop1",
+        "skill3Start": "Skill3Start",
+        "skill3Loop": "Skill3Loop",
+        "skill3End": "Skill3End",
+        "die": "Die",
+        "swim": "Swim",
+        "askPat": "AskPat"
+      },
+      "allClips": [
+        {
+          "name": "LookBase",
+          "durationMs": 167
+        },
+        {
+          "name": "LookBaseDelta",
+          "durationMs": 167
+        },
+        {
+          "name": "LookDown",
+          "durationMs": 167
+        },
+        {
+          "name": "LookLeft",
+          "durationMs": 167
+        },
+        {
+          "name": "LookRight",
+          "durationMs": 167
+        },
+        {
+          "name": "LookUp",
+          "durationMs": 167
+        },
+        {
+          "name": "Alert",
+          "durationMs": 3800
+        },
+        {
+          "name": "Anger",
+          "durationMs": 1500
+        },
+        {
+          "name": "Fear",
+          "durationMs": 1500
+        },
+        {
+          "name": "Happy",
+          "durationMs": 1500
+        },
+        {
+          "name": "MoveL",
+          "durationMs": 1000
+        },
+        {
+          "name": "MoveR",
+          "durationMs": 1000
+        },
+        {
+          "name": "Relax",
+          "durationMs": 5500
+        },
+        {
+          "name": "Sad",
+          "durationMs": 1500
+        },
+        {
+          "name": "Shock",
+          "durationMs": 1500
+        },
+        {
+          "name": "Show",
+          "durationMs": 1500
+        },
+        {
+          "name": "SleepEnd",
+          "durationMs": 1933
+        },
+        {
+          "name": "SleepLoop",
+          "durationMs": 2667
+        },
+        {
+          "name": "SleepStand",
+          "durationMs": 2767
+        },
+        {
+          "name": "SleepStart",
+          "durationMs": 2633
+        },
+        {
+          "name": "Stun",
+          "durationMs": 2767
+        },
+        {
+          "name": "Attack1",
+          "durationMs": 2667
+        },
+        {
+          "name": "Attack1Alt",
+          "durationMs": 300
+        },
+        {
+          "name": "Attack1End",
+          "durationMs": 1833
+        },
+        {
+          "name": "Attack1Start",
+          "durationMs": 833
+        },
+        {
+          "name": "Attack2",
+          "durationMs": 2667
+        },
+        {
+          "name": "BossAttack1",
+          "durationMs": 1667
+        },
+        {
+          "name": "CallOut",
+          "durationMs": 1500
+        },
+        {
+          "name": "Die",
+          "durationMs": 2000
+        },
+        {
+          "name": "Hit1",
+          "durationMs": 1000
+        },
+        {
+          "name": "Hit2",
+          "durationMs": 1500
+        },
+        {
+          "name": "Hit3",
+          "durationMs": 2667
+        },
+        {
+          "name": "Skill1End",
+          "durationMs": 1633
+        },
+        {
+          "name": "Skill1Loop",
+          "durationMs": 533
+        },
+        {
+          "name": "Skill1Start",
+          "durationMs": 500
+        },
+        {
+          "name": "Skill2End",
+          "durationMs": 500
+        },
+        {
+          "name": "Skill2Loop1",
+          "durationMs": 1000
+        },
+        {
+          "name": "Skill2Loop2",
+          "durationMs": 1333
+        },
+        {
+          "name": "Skill2Start",
+          "durationMs": 400
+        },
+        {
+          "name": "Skill2Trans",
+          "durationMs": 333
+        },
+        {
+          "name": "Skill3End",
+          "durationMs": 800
+        },
+        {
+          "name": "Skill3Loop",
+          "durationMs": 933
+        },
+        {
+          "name": "Skill3Start",
+          "durationMs": 933
+        },
+        {
+          "name": "RideIdle",
+          "durationMs": 7200
+        },
+        {
+          "name": "RideIdleTwin",
+          "durationMs": 7200
+        },
+        {
+          "name": "RideRun",
+          "durationMs": 800
+        },
+        {
+          "name": "RideRunTwin",
+          "durationMs": 800
+        },
+        {
+          "name": "Suits105XiaoHuoMiao31NZhaoHuan",
+          "durationMs": 3500
+        },
+        {
+          "name": "Suits105XiaoHuoMiao3CallOut",
+          "durationMs": 1633
+        },
+        {
+          "name": "Suits105XiaoHuoMiao3FightPVPWin",
+          "durationMs": 3500
+        },
+        {
+          "name": "Suits105XiaoHuoMiao3FightPVPWinIdle",
+          "durationMs": 2000
+        },
+        {
+          "name": "Suits105XiaoHuoMiao3Relax1",
+          "durationMs": 12833
+        },
+        {
+          "name": "Born",
+          "durationMs": 3667
+        },
+        {
+          "name": "Idle",
+          "durationMs": 7200
+        },
+        {
+          "name": "Run",
+          "durationMs": 800
+        },
+        {
+          "name": "Walk",
+          "durationMs": 1333
+        }
+      ]
+    },
+    "flows": {
+      "sleep": {
+        "enter": "SleepStart",
+        "loop": "SleepLoop",
+        "exit": "SleepEnd",
+        "standBy": "SleepStand",
+        "mandatoryExit": true
+      },
+      "requestPet": {
+        "enter": "Alert",
+        "loop": "Relax",
+        "exit": "Happy",
+        "mandatoryExit": false
+      },
+      "chargeSkill": {
+        "enter": "Skill3Start",
+        "loop": "Skill3Loop",
+        "exit": "Skill3End",
+        "mandatoryExit": true
+      }
+    },
+    "audio": {
+      "voice": {
+        "Alert": "audio/8ed2a7df3a63e3b96520cb70cd679eb659eae272941dbdc156d2e0666c835d45.wav",
+        "Anger": "audio/ca679583d012be982eb6aa529b22c8970a7511eac669f7b8a82762ac31e587c7.wav",
+        "CallOut": "audio/8313646a005f46e8b5a38aec6fe7d6cf1221d7f3616ddf2e5cb4c933ce1c4135.wav",
+        "Die": "audio/6723ae56f45c20a841f2e4b24291ca6ba41f97274ef6d81964269b822c53bac9.wav",
+        "Fear": "audio/71d391afba6530a23ff0e9bce5aac586d16a79163765ded544b933ad49c5da37.wav",
+        "Happy": "audio/c7866476e8f8c1d6ac6f56cf7e36415c03bb613ee37503238f1cadca36f07a9c.wav",
+        "Hit2": "audio/a800cd4df990e5c0ac61b6b64086b512077574f85bd1195caa58b66021ee506e.wav",
+        "Hit3": "audio/9a07cb6bd29aeea5dfb144f398516413d1c772f5d4cbfda96371279786c0f7cb.wav",
+        "Relax": "audio/966fc76db94d87c77faa49357fddec5a4e719cacb32edddb63cb04ed595b7000.wav",
+        "Sad": "audio/1cdb58280740bb69cb07c1da39dcab10f2e62ba3e521b845900668e9f55f3709.wav",
+        "Shock": "audio/a474ac340f289990f0339fb4acd2f9d2bccd02397871bab7f121a8a989f62f04.wav",
+        "Show": "audio/3823487102d37446717743ad8c3abf48387f63bc701274ade928bd94fffb9a4f.wav",
+        "Skill1Loop": "audio/137cdde0821916d2c352c3d0391a0de76b071635d19aa4976c8141b358b58bef.wav",
+        "Skill2Loop1": "audio/093e639e786935a34c43534e4f9b76dc4e05d58b96b73d0556a07a2b4cac6af7.wav",
+        "Skill3Loop": "audio/d8a00cae18f86fcd73ebed8d6ad3aa8eb445f4d00d0703741f73648112d95395.wav"
+      },
+      "sfx": {
+        "Alert": "audio/1b9046f497f573c4c3c978e2fcce7be38a62d1facaa5097c6c70cb5370011f87.wav",
+        "Anger": "audio/96928b498d4ae6643a9a43d9ac667745637252ec23058d70014fafba9527ebed.wav",
+        "CallOut": "audio/382067e0c34c3c69275e9d14b678599fee38b2ed7ba2cc89526079e338bcae16.wav",
+        "Fear": "audio/3bcb8756378991729ef2557a5e49be37b36f6fcd0adf387f55eb363f39d670de.wav",
+        "Happy": "audio/b98d360ef6edc677f4fab5766a3a3242da16776861846975fc6c8989b6a9b529.wav",
+        "Hit2": "audio/c3d168c1bbcba0300ee0c33e9104841dd97c952742b922d2787149aac7fd9b51.wav",
+        "Hit3": "audio/a643c499eb2b92fb1a40879e422caeedaeec377ed55450de9d8fe9388327974d.wav",
+        "Relax": "audio/1a0cbd909e1935f3a65b505bb4f67b50c8fc76e0a764e634e770ae9e5fc66c3c.wav",
+        "Sad": "audio/dcc743bc58c9ea4f13aee64f14d591a0825b70b4f30d56bb76caa4b8cbada710.wav",
+        "Shock": "audio/2d7207f3a436e319491a992ef936a724cf2ee9ed5cdb2f295352a6c6c31ebbf4.wav",
+        "Show": "audio/e7a1c21191ffa17e00bdf9f3324daea980d731ab7bb0c09cb2f7a1a0d6681580.wav",
+        "Skill1Loop": "audio/40fee5cc40e834b1134c3e6ccf4def10e62d2ceceb737bf986888eb568828f37.wav",
+        "Skill2Loop1": "audio/519cf774fe8ac0535b4b80f42e7b39b0e485525e358b26bec6ca0ecd757133fb.wav",
+        "Skill3Loop": "audio/6c4b2b5c5da65ce4ea6f6df82a04146dbf88ca3834677f6c127452c4ef5d8e24.wav"
+      },
+      "format": "wav",
+      "defaultPitch": 1
+    }
+  },
+  {
+    "id": "Fir_XiaoHuoMiao3Ar_001",
+    "name": "火神 · 陪伴阿布",
+    "stage": 3,
+    "accent": "#ffd177",
+    "bones": [
+      "Root",
+      "locator_weapon_1",
+      "locator_pos",
+      "Bip001",
+      "Bip001-Pelvis",
+      "Bip001-Spine",
+      "Bip001-Spine1",
+      "Bip001-Neck",
+      "Bip001-Head",
+      "Bone047",
+      "Bone008",
+      "Bone037",
+      "Bone039",
+      "Bone040",
+      "Bone042",
+      "Bone043",
+      "Bone065",
+      "Bone007",
+      "Bone051",
+      "Bone049",
+      "Bone048",
+      "Bone107",
+      "Bone061",
+      "Bone104",
+      "Bip001-L-Clavicle",
+      "Bip001-L-UpperArm",
+      "Bip001-L-Forearm",
+      "Bip001-L-Hand",
+      "Bip001-L-Finger0",
+      "Bip001-L-Finger01",
+      "Bip001-L-Finger1",
+      "Bip001-L-Finger11",
+      "Bip001-L-Finger2",
+      "Bip001-L-Finger21",
+      "Bip001-L-Finger3",
+      "Bip001-L-Finger31",
+      "Bone112",
+      "Bone113",
+      "Bone069",
+      "Bone077",
+      "Bone078",
+      "Bone106",
+      "Bone101",
+      "Bone085",
+      "Bone086",
+      "Bone082",
+      "Bone092",
+      "Bip001-R-Clavicle",
+      "Bip001-R-UpperArm",
+      "Bip001-R-Forearm",
+      "Bip001-R-Hand",
+      "Bip001-R-Finger0",
+      "Bip001-R-Finger01",
+      "Bip001-R-Finger1",
+      "Bip001-R-Finger11",
+      "Bip001-R-Finger2",
+      "Bip001-R-Finger21",
+      "Bip001-R-Finger3",
+      "Bip001-R-Finger31",
+      "Bone109",
+      "Bone111",
+      "Bone089",
+      "Bone090",
+      "Bone080",
+      "Bone081",
+      "Bone108",
+      "Bone095",
+      "Bone096",
+      "Bone093",
+      "Bone094",
+      "Bone060",
+      "Bone003",
+      "Bone027",
+      "Bone014",
+      "Bone019",
+      "Bone016",
+      "Bone017",
+      "Bone028",
+      "Bone029",
+      "Bone030",
+      "Bone032",
+      "Bone035",
+      "Bone033",
+      "Bip001-L-Thigh",
+      "Bip001-L-Calf",
+      "Bip001-L-Foot",
+      "Bip001-L-Toe0",
+      "Bip001-R-Thigh",
+      "Bip001-R-Calf",
+      "Bip001-R-Foot",
+      "Bip001-R-Toe0",
+      "Bone059",
+      "Bone057",
+      "Bone055",
+      "Bone052",
+      "Bone001",
+      "Bone010",
+      "Bone011",
+      "Bone009",
+      "Bone013"
+    ],
+    "renamed": {
+      "Pos_LookBase": "LookBase",
+      "Pos_LookBase_Add": "LookBaseDelta",
+      "Pos_LookDown": "LookDown",
+      "Pos_LookLeft": "LookLeft",
+      "Pos_LookRight": "LookRight",
+      "Pos_LookUp": "LookUp",
+      "Common_Alert": "Alert",
+      "Common_Anger": "Anger",
+      "Common_Fear": "Fear",
+      "Common_Happy": "Happy",
+      "Common_Move_L": "MoveL",
+      "Common_Move_R": "MoveR",
+      "Common_Relax": "Relax",
+      "Common_Sad": "Sad",
+      "Common_Shock": "Shock",
+      "Common_Show": "Show",
+      "Common_Sleep_End": "SleepEnd",
+      "Common_Sleep_Loop": "SleepLoop",
+      "Common_Sleep_Stand": "SleepStand",
+      "Common_Sleep_Start": "SleepStart",
+      "Common_Stun": "Stun",
+      "Fight_Attack_1": "Attack1",
+      "Fight_Attack_1_1": "Attack1Alt",
+      "Fight_Attack_1_End": "Attack1End",
+      "Fight_Attack_1_Start": "Attack1Start",
+      "Fight_Attack_2": "Attack2",
+      "Fight_Boss_Attack_1": "BossAttack1",
+      "Fight_CallOut": "CallOut",
+      "Fight_Die": "Die",
+      "Fight_Hit_1": "Hit1",
+      "Fight_Hit_2": "Hit2",
+      "Fight_Hit_3": "Hit3",
+      "Fight_Skill_1_End": "Skill1End",
+      "Fight_Skill_1_Loop": "Skill1Loop",
+      "Fight_Skill_1_Start": "Skill1Start",
+      "Fight_Skill_2_End": "Skill2End",
+      "Fight_Skill_2_Loop_1": "Skill2Loop1",
+      "Fight_Skill_2_Loop_2": "Skill2Loop2",
+      "Fight_Skill_2_Start": "Skill2Start",
+      "Fight_Skill_2_Trans": "Skill2Trans",
+      "Fight_Skill_3_End": "Skill3End",
+      "Fight_Skill_3_Loop": "Skill3Loop",
+      "Fight_Skill_3_Start": "Skill3Start",
+      "Ride_Idle": "RideIdle",
+      "Ride_Idle_Twin": "RideIdleTwin",
+      "Ride_Run": "RideRun",
+      "Ride_Run_Twin": "RideRunTwin",
+      "Suits105_XiaoHuoMiao3_1_N_ZhaoHuan": "Suits105XiaoHuoMiao31NZhaoHuan",
+      "Suits105_XiaoHuoMiao3_CallOut": "Suits105XiaoHuoMiao3CallOut",
+      "Suits105_XiaoHuoMiao3_Fight_PVP_Win": "Suits105XiaoHuoMiao3FightPVPWin",
+      "Suits105_XiaoHuoMiao3_Fight_PVP_Win_Idle": "Suits105XiaoHuoMiao3FightPVPWinIdle",
+      "Suits105_XiaoHuoMiao3_Relax_1": "Suits105XiaoHuoMiao3Relax1",
+      "World_Born": "Born",
+      "World_Idle": "Idle",
+      "World_Run": "Run",
+      "World_Walk": "Walk"
+    },
+    "adapt": {
+      "BossSkill1End": "Skill3End",
+      "BossSkill1Start": "Skill3Start",
+      "Hit1Additive": "Hit1",
+      "Skill4End": "Skill3End",
+      "Skill4Loop1": "Skill3Loop",
+      "Skill4Loop2": "Skill3Loop",
+      "Skill4Start": "Skill3Start",
+      "Skill4Trans": "Skill2Trans",
+      "Skill5End": "Skill3End",
+      "Skill5Loop": "Skill3Loop",
+      "Skill5Start": "Skill3Start",
+      "RideSwim": "RideRun",
+      "JumpFall": "RideIdle",
+      "SitDownEnd": "Alert",
+      "SitDownLoop": "Idle",
+      "SitDownStart": "Relax",
+      "SwimSlow": "Walk",
+      "Swim": "Run",
+      "SwimIdle": "Idle",
+      "TurnL180": "MoveL",
+      "TurnL45": "MoveL",
+      "TurnR180": "MoveR",
+      "TurnR45": "MoveR",
+      "Jump": "CallOut",
+      "Landing": "Alert",
+      "AskPat": "Show",
+      "DragHold": "RideIdle"
+    },
+    "model": {
+      "glb": "forms/Fir_XiaoHuoMiao3Ar_001/model.glb",
+      "scale": 1.3,
+      "heightCm": 168,
+      "yawOffsetDeg": 0,
+      "groundOffsetY": 0,
+      "shader": "toon",
+      "eyeMaterial": "MI_Fir_XiaoHuoMiao3Ar_001_Es"
+    },
+    "variants": [
+      {
+        "id": "normal",
+        "name": "原生",
+        "materials": {}
+      }
+    ],
+    "anchors": {
+      "root": "Root",
+      "pelvis": "Bip001-Pelvis",
+      "neck": "Bip001-Neck",
+      "head": "Bip001-Head",
+      "headTip": "Bip001-HeadNub",
+      "mouth": "Bip001-Head",
+      "leftFoot": "Bip001-L-Foot",
+      "rightFoot": "Bip001-R-Foot"
+    },
+    "animations": {
+      "slots": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "run": "Run",
+        "jump": "Jump",
+        "fall": "JumpFall",
+        "land": "Landing",
+        "landHeavy": "Stun",
+        "drag": "SwimIdle",
+        "sleepStart": "SleepStart",
+        "sleepLoop": "SleepLoop",
+        "sleepEnd": "SleepEnd",
+        "sleepStand": "SleepStand",
+        "happy": "Happy",
+        "relax": "Relax",
+        "sad": "Sad",
+        "shock": "Shock",
+        "alert": "Alert",
+        "anger": "Anger",
+        "fear": "Fear",
+        "show": "Show",
+        "callOut": "CallOut",
+        "stun": "Stun",
+        "hit": "Hit2",
+        "skill1": "Skill1Loop",
+        "skill2": "Skill2Loop1",
+        "skill3Start": "Skill3Start",
+        "skill3Loop": "Skill3Loop",
+        "skill3End": "Skill3End",
+        "die": "Die",
+        "swim": "Swim",
+        "askPat": "AskPat"
+      },
+      "allClips": [
+        {
+          "name": "LookBase",
+          "durationMs": 167
+        },
+        {
+          "name": "LookBaseDelta",
+          "durationMs": 167
+        },
+        {
+          "name": "LookDown",
+          "durationMs": 167
+        },
+        {
+          "name": "LookLeft",
+          "durationMs": 167
+        },
+        {
+          "name": "LookRight",
+          "durationMs": 167
+        },
+        {
+          "name": "LookUp",
+          "durationMs": 167
+        },
+        {
+          "name": "Alert",
+          "durationMs": 3800
+        },
+        {
+          "name": "Anger",
+          "durationMs": 1500
+        },
+        {
+          "name": "Fear",
+          "durationMs": 1500
+        },
+        {
+          "name": "Happy",
+          "durationMs": 1500
+        },
+        {
+          "name": "MoveL",
+          "durationMs": 1000
+        },
+        {
+          "name": "MoveR",
+          "durationMs": 1000
+        },
+        {
+          "name": "Relax",
+          "durationMs": 5500
+        },
+        {
+          "name": "Sad",
+          "durationMs": 1500
+        },
+        {
+          "name": "Shock",
+          "durationMs": 1500
+        },
+        {
+          "name": "Show",
+          "durationMs": 1500
+        },
+        {
+          "name": "SleepEnd",
+          "durationMs": 1933
+        },
+        {
+          "name": "SleepLoop",
+          "durationMs": 2667
+        },
+        {
+          "name": "SleepStand",
+          "durationMs": 2767
+        },
+        {
+          "name": "SleepStart",
+          "durationMs": 2633
+        },
+        {
+          "name": "Stun",
+          "durationMs": 2767
+        },
+        {
+          "name": "Attack1",
+          "durationMs": 2667
+        },
+        {
+          "name": "Attack1Alt",
+          "durationMs": 300
+        },
+        {
+          "name": "Attack1End",
+          "durationMs": 1833
+        },
+        {
+          "name": "Attack1Start",
+          "durationMs": 833
+        },
+        {
+          "name": "Attack2",
+          "durationMs": 2667
+        },
+        {
+          "name": "BossAttack1",
+          "durationMs": 1667
+        },
+        {
+          "name": "CallOut",
+          "durationMs": 1500
+        },
+        {
+          "name": "Die",
+          "durationMs": 2000
+        },
+        {
+          "name": "Hit1",
+          "durationMs": 1000
+        },
+        {
+          "name": "Hit2",
+          "durationMs": 1500
+        },
+        {
+          "name": "Hit3",
+          "durationMs": 2667
+        },
+        {
+          "name": "Skill1End",
+          "durationMs": 1633
+        },
+        {
+          "name": "Skill1Loop",
+          "durationMs": 533
+        },
+        {
+          "name": "Skill1Start",
+          "durationMs": 500
+        },
+        {
+          "name": "Skill2End",
+          "durationMs": 500
+        },
+        {
+          "name": "Skill2Loop1",
+          "durationMs": 1000
+        },
+        {
+          "name": "Skill2Loop2",
+          "durationMs": 1333
+        },
+        {
+          "name": "Skill2Start",
+          "durationMs": 400
+        },
+        {
+          "name": "Skill2Trans",
+          "durationMs": 333
+        },
+        {
+          "name": "Skill3End",
+          "durationMs": 800
+        },
+        {
+          "name": "Skill3Loop",
+          "durationMs": 933
+        },
+        {
+          "name": "Skill3Start",
+          "durationMs": 933
+        },
+        {
+          "name": "RideIdle",
+          "durationMs": 7200
+        },
+        {
+          "name": "RideIdleTwin",
+          "durationMs": 7200
+        },
+        {
+          "name": "RideRun",
+          "durationMs": 800
+        },
+        {
+          "name": "RideRunTwin",
+          "durationMs": 800
+        },
+        {
+          "name": "Suits105XiaoHuoMiao31NZhaoHuan",
+          "durationMs": 3500
+        },
+        {
+          "name": "Suits105XiaoHuoMiao3CallOut",
+          "durationMs": 1633
+        },
+        {
+          "name": "Suits105XiaoHuoMiao3FightPVPWin",
+          "durationMs": 3500
+        },
+        {
+          "name": "Suits105XiaoHuoMiao3FightPVPWinIdle",
+          "durationMs": 2000
+        },
+        {
+          "name": "Suits105XiaoHuoMiao3Relax1",
+          "durationMs": 12833
+        },
+        {
+          "name": "Born",
+          "durationMs": 3667
+        },
+        {
+          "name": "Idle",
+          "durationMs": 7200
+        },
+        {
+          "name": "Run",
+          "durationMs": 800
+        },
+        {
+          "name": "Walk",
+          "durationMs": 1333
+        }
+      ]
+    },
+    "flows": {
+      "sleep": {
+        "enter": "SleepStart",
+        "loop": "SleepLoop",
+        "exit": "SleepEnd",
+        "standBy": "SleepStand",
+        "mandatoryExit": true
+      },
+      "requestPet": {
+        "enter": "Alert",
+        "loop": "Relax",
+        "exit": "Happy",
+        "mandatoryExit": false
+      },
+      "chargeSkill": {
+        "enter": "Skill3Start",
+        "loop": "Skill3Loop",
+        "exit": "Skill3End",
+        "mandatoryExit": true
+      }
+    },
+    "audio": {
+      "voice": {
+        "Alert": "audio/8ed2a7df3a63e3b96520cb70cd679eb659eae272941dbdc156d2e0666c835d45.wav",
+        "Anger": "audio/ca679583d012be982eb6aa529b22c8970a7511eac669f7b8a82762ac31e587c7.wav",
+        "CallOut": "audio/8313646a005f46e8b5a38aec6fe7d6cf1221d7f3616ddf2e5cb4c933ce1c4135.wav",
+        "Die": "audio/6723ae56f45c20a841f2e4b24291ca6ba41f97274ef6d81964269b822c53bac9.wav",
+        "Fear": "audio/71d391afba6530a23ff0e9bce5aac586d16a79163765ded544b933ad49c5da37.wav",
+        "Happy": "audio/c7866476e8f8c1d6ac6f56cf7e36415c03bb613ee37503238f1cadca36f07a9c.wav",
+        "Hit2": "audio/a800cd4df990e5c0ac61b6b64086b512077574f85bd1195caa58b66021ee506e.wav",
+        "Hit3": "audio/9a07cb6bd29aeea5dfb144f398516413d1c772f5d4cbfda96371279786c0f7cb.wav",
+        "Relax": "audio/966fc76db94d87c77faa49357fddec5a4e719cacb32edddb63cb04ed595b7000.wav",
+        "Sad": "audio/1cdb58280740bb69cb07c1da39dcab10f2e62ba3e521b845900668e9f55f3709.wav",
+        "Shock": "audio/a474ac340f289990f0339fb4acd2f9d2bccd02397871bab7f121a8a989f62f04.wav",
+        "Show": "audio/3823487102d37446717743ad8c3abf48387f63bc701274ade928bd94fffb9a4f.wav",
+        "Skill1Loop": "audio/137cdde0821916d2c352c3d0391a0de76b071635d19aa4976c8141b358b58bef.wav",
+        "Skill2Loop1": "audio/093e639e786935a34c43534e4f9b76dc4e05d58b96b73d0556a07a2b4cac6af7.wav",
+        "Skill3Loop": "audio/d8a00cae18f86fcd73ebed8d6ad3aa8eb445f4d00d0703741f73648112d95395.wav"
+      },
+      "sfx": {
+        "Alert": "audio/1b9046f497f573c4c3c978e2fcce7be38a62d1facaa5097c6c70cb5370011f87.wav",
+        "Anger": "audio/96928b498d4ae6643a9a43d9ac667745637252ec23058d70014fafba9527ebed.wav",
+        "CallOut": "audio/382067e0c34c3c69275e9d14b678599fee38b2ed7ba2cc89526079e338bcae16.wav",
+        "Fear": "audio/3bcb8756378991729ef2557a5e49be37b36f6fcd0adf387f55eb363f39d670de.wav",
+        "Happy": "audio/b98d360ef6edc677f4fab5766a3a3242da16776861846975fc6c8989b6a9b529.wav",
+        "Hit2": "audio/c3d168c1bbcba0300ee0c33e9104841dd97c952742b922d2787149aac7fd9b51.wav",
+        "Hit3": "audio/a643c499eb2b92fb1a40879e422caeedaeec377ed55450de9d8fe9388327974d.wav",
+        "Relax": "audio/1a0cbd909e1935f3a65b505bb4f67b50c8fc76e0a764e634e770ae9e5fc66c3c.wav",
+        "Sad": "audio/dcc743bc58c9ea4f13aee64f14d591a0825b70b4f30d56bb76caa4b8cbada710.wav",
+        "Shock": "audio/2d7207f3a436e319491a992ef936a724cf2ee9ed5cdb2f295352a6c6c31ebbf4.wav",
+        "Show": "audio/e7a1c21191ffa17e00bdf9f3324daea980d731ab7bb0c09cb2f7a1a0d6681580.wav",
+        "Skill1Loop": "audio/40fee5cc40e834b1134c3e6ccf4def10e62d2ceceb737bf986888eb568828f37.wav",
+        "Skill2Loop1": "audio/519cf774fe8ac0535b4b80f42e7b39b0e485525e358b26bec6ca0ecd757133fb.wav",
+        "Skill3Loop": "audio/6c4b2b5c5da65ce4ea6f6df82a04146dbf88ca3834677f6c127452c4ef5d8e24.wav"
+      },
+      "format": "wav",
+      "defaultPitch": 1
+    }
+  },
+  {
+    "id": "Gho_MingLong3Ar_001",
+    "name": "冥古龙",
+    "stage": 3,
+    "accent": "#70d8e3",
+    "bones": [
+      "Root",
+      "locator_pos",
+      "locator_weapon_1",
+      "Bip001",
+      "Bip001-Pelvis",
+      "Bip001-Spine",
+      "Bip001-Spine1",
+      "Bip001-Neck",
+      "Bip001-Neck1",
+      "Bip001-Head",
+      "Bone_M_xiahe_01",
+      "Bone_M_Mouse_01",
+      "Bone_L_Wings_02",
+      "Bone_L_Wings_03",
+      "Bone_L_Wings_04",
+      "Bone_L_Wings_05",
+      "Bone_L_Wings_06",
+      "Bone_L_Wings_14",
+      "Bone_L_Wings_09",
+      "Bone_L_Wings_10",
+      "Bone_L_Wings_11",
+      "Bone_L_Wings_07",
+      "Bone_L_Wings_08",
+      "Bone_L_Wings_13",
+      "Bone_L_Wings_12",
+      "Bone_R_Wings_02",
+      "Bone_R_Wings_03",
+      "Bone_R_Wings_04",
+      "Bone_R_Wings_05",
+      "Bone_R_Wings_06",
+      "Bone_R_Wings_14",
+      "Bone_R_Wings_09",
+      "Bone_R_Wings_10",
+      "Bone_R_Wings_11",
+      "Bone_R_Wings_07",
+      "Bone_R_Wings_08",
+      "Bone_R_Wings_13",
+      "Bone_R_Wings_12",
+      "Bip001-L-Clavicle",
+      "Bip001-L-UpperArm",
+      "Bip001-L-Forearm",
+      "Bip001-L-Hand",
+      "Bip001-L-Finger0",
+      "Bip001-L-Finger01",
+      "Bip001-L-Finger02",
+      "Bip001-L-Finger1",
+      "Bip001-L-Finger11",
+      "Bip001-L-Finger12",
+      "Bip001-L-Finger3",
+      "Bip001-L-Finger31",
+      "Bip001-L-Finger32",
+      "Bip001-L-Finger2",
+      "Bip001-L-Finger21",
+      "Bip001-L-Finger22",
+      "Bone_Niuqu03",
+      "Bone_Niuqu04",
+      "Bone_L_Wings_01",
+      "Bone_Niuqu01",
+      "Bone_Niuqu02",
+      "Bip001-R-Clavicle",
+      "Bip001-R-UpperArm",
+      "Bip001-R-Forearm",
+      "Bip001-R-Hand",
+      "Bip001-R-Finger0",
+      "Bip001-R-Finger01",
+      "Bip001-R-Finger02",
+      "Bip001-R-Finger1",
+      "Bip001-R-Finger11",
+      "Bip001-R-Finger12",
+      "Bip001-R-Finger3",
+      "Bip001-R-Finger31",
+      "Bip001-R-Finger32",
+      "Bip001-R-Finger2",
+      "Bip001-R-Finger21",
+      "Bip001-R-Finger22",
+      "Bone_Niuqu07",
+      "Bone_Niuqu08",
+      "Bone_R_Wings_01",
+      "Bone_Niuqu05",
+      "Bone_Niuqu06",
+      "Bip001-L-Thigh",
+      "Bip001-L-Calf",
+      "Bip001-L-HorseLink",
+      "Bip001-L-Foot",
+      "Bip001-L-Toe0",
+      "Bip001-L-Toe1",
+      "Bip001-L-Toe2",
+      "Bip001-R-Thigh",
+      "Bip001-R-Calf",
+      "Bip001-R-HorseLink",
+      "Bip001-R-Foot",
+      "Bip001-R-Toe0",
+      "Bip001-R-Toe1",
+      "Bip001-R-Toe2",
+      "Bone_M_Tail_01",
+      "Bone_M_Tail_02",
+      "Bone_M_Tail_03",
+      "Bone_M_Tail_04",
+      "Bone_M_Tail_05",
+      "Bone_M_Tail_06"
+    ],
+    "renamed": {
+      "Ar_Fear": "ArFear",
+      "Ar_Sad": "ArSad",
+      "Ar_Show": "ArShow",
+      "Ar_CallOut": "ArCallOut",
+      "Ar_Die": "ArDie",
+      "Ar_Idle": "ArIdle",
+      "Ar_Run": "ArRun",
+      "Ar_Walk": "ArWalk",
+      "Ar_Hit3": "ArHit3",
+      "Ar_Skill1Loop": "ArSkill1Loop",
+      "Ar_Skill2Loop1": "ArSkill2Loop1",
+      "Ar_Skill2Loop2": "ArSkill2Loop2",
+      "Ar_Skill3Start": "ArSkill3Start",
+      "Ar_Skill3Loop": "ArSkill3Loop",
+      "Ar_Skill3End": "ArSkill3End",
+      "Ar_FlyHover": "ArFlyHover",
+      "Ar_FlyGliding": "ArFlyGliding",
+      "Pos_LookBase": "LookBase",
+      "Pos_LookBase_Add": "LookBaseDelta",
+      "Pos_LookDown": "LookDown",
+      "Pos_LookLeft": "LookLeft",
+      "Pos_LookRight": "LookRight",
+      "Pos_LookUp": "LookUp",
+      "JQ11_CS03_010": "JQ11CS03010",
+      "JQ11_CS03_040": "JQ11CS03040",
+      "JQ11_CS03_080": "JQ11CS03080",
+      "Attack_Fly": "AttackFly",
+      "JQ11_CS20_131": "JQ11CS20131",
+      "JQ11_CS20_160": "JQ11CS20160",
+      "JQ11_CS20_190": "JQ11CS20190",
+      "JQ11_CS20_210": "JQ11CS20210",
+      "JQ11_CS20_240": "JQ11CS20240",
+      "JQ11_CS20_250": "JQ11CS20250",
+      "JQ11_CS20_260": "JQ11CS20260",
+      "JQ11_CS22_040": "JQ11CS22040",
+      "JQ11_CS22_050": "JQ11CS22050",
+      "JQ11_CS25_080": "JQ11CS25080",
+      "JQ11_CS25_090": "JQ11CS25090",
+      "JQ11_CS25_110": "JQ11CS25110",
+      "JQ11_CS25_120": "JQ11CS25120",
+      "JQ11_CS25_130": "JQ11CS25130",
+      "JQ11_CS25_140": "JQ11CS25140",
+      "JQ11_CS25_170": "JQ11CS25170",
+      "JQ11_CS25_180": "JQ11CS25180",
+      "JQ11_CS25_210": "JQ11CS25210",
+      "JQ11_CS25_260": "JQ11CS25260",
+      "Common_Alert": "Alert",
+      "Common_Anger": "Anger",
+      "Common_Fear": "Fear",
+      "Common_Happy": "Happy",
+      "Common_Move_L": "MoveL",
+      "Common_Move_R": "MoveR",
+      "Common_Relax": "Relax",
+      "Common_Sad": "Sad",
+      "Common_Shock": "Shock",
+      "Common_Show": "Show",
+      "Common_Sleep_Stand": "SleepStand",
+      "Common_Stun": "Stun",
+      "Fight_Attack_1": "Attack1",
+      "Fight_Attack_1_1": "Attack1Alt",
+      "Fight_Attack_1_End": "Attack1End",
+      "Fight_Attack_1_Start": "Attack1Start",
+      "Fight_Attack_2": "Attack2",
+      "Fight_CallOut": "CallOut",
+      "Fight_Die": "Die",
+      "Fight_Hit_1": "Hit1",
+      "Fight_Hit_2": "Hit2",
+      "Fight_Hit_3": "Hit3",
+      "Fight_Skill_1_End": "Skill1End",
+      "Fight_Skill_1_Loop": "Skill1Loop",
+      "Fight_Skill_1_Start": "Skill1Start",
+      "Fight_Skill_2_End": "Skill2End",
+      "Fight_Skill_2_Loop_1": "Skill2Loop1",
+      "Fight_Skill_2_Loop_2": "Skill2Loop2",
+      "Fight_Skill_2_Start": "Skill2Start",
+      "Fight_Skill_2_Trans": "Skill2Trans",
+      "Fight_Skill_3_End": "Skill3End",
+      "Fight_Skill_3_Loop": "Skill3Loop",
+      "Fight_Skill_3_Start": "Skill3Start",
+      "Fly_Anger": "FlyAnger",
+      "Fly_Attack_1": "FlyAttack1",
+      "Fly_Attack_1_1": "FlyAttack11",
+      "Fly_Attack_1_End": "FlyAttack1End",
+      "Fly_Attack_1_Start": "FlyAttack1Start",
+      "Fly_Attack_2": "FlyAttack2",
+      "Fly_Boss_Skill_1_Loop": "FlyBossSkill1Loop",
+      "Fly_Boss_Skill_1_Start": "FlyBossSkill1Start",
+      "Fly_Boss_Skill_2_End": "FlyBossSkill2End",
+      "Fly_Boss_Skill_2_Loop_1": "FlyBossSkill2Loop1",
+      "Fly_Boss_Skill_2_Loop_2": "FlyBossSkill2Loop2",
+      "Fly_Boss_Skill_2_Start": "FlyBossSkill2Start",
+      "Fly_Boss_Skill_2_Trans": "FlyBossSkill2Trans",
+      "Fly_Boss_Skill_3_Loop": "FlyBossSkill3Loop",
+      "Fly_Boss_Skill_3_Start": "FlyBossSkill3Start",
+      "Fly_Boss_Skill_4_End": "FlyBossSkill4End",
+      "Fly_Boss_Skill_4_Loop_1": "FlyBossSkill4Loop1",
+      "Fly_Boss_Skill_4_Loop_2": "FlyBossSkill4Loop2",
+      "Fly_Boss_Skill_4_Start": "FlyBossSkill4Start",
+      "Fly_Boss_Skill_4_Trans": "FlyBossSkill4Trans",
+      "Fly_Command": "FlyCommand",
+      "Fly_Happy": "FlyHappy",
+      "Fly_Hit_1": "FlyHit1",
+      "Fly_Hit_2": "FlyHit2",
+      "Fly_Hit_3": "FlyHit3",
+      "Fly_Hit_4_Loop": "FlyHit4Loop",
+      "Fly_Hit_4_Start": "FlyHit4Start",
+      "Fly_Idle": "FlyIdle",
+      "Fly_Provoke": "FlyProvoke",
+      "Fly_Release": "FlyRelease",
+      "Fly_Shock": "FlyShock",
+      "Fly_Show": "FlyShow",
+      "Fly_YingDui": "FlyYingDui",
+      "Ride_Fly_Gliding": "RideFlyGliding",
+      "Ride_Fly_Hover": "RideFlyHover",
+      "Ride_Idle": "RideIdle",
+      "Ride_Run": "RideRun",
+      "World_Fly_Gliding": "FlyGliding",
+      "World_Fly_Hover": "FlyHover",
+      "World_Fly_Landing": "FlyLanding",
+      "World_Fly_Start": "FlyStart",
+      "World_Idle": "Idle",
+      "World_Run": "Run",
+      "World_Walk": "Walk"
+    },
+    "adapt": {
+      "SleepEnd": "Alert",
+      "SleepLoop": "SleepStand",
+      "SleepStart": "SleepStand",
+      "BossSkill1End": "Skill3End",
+      "BossSkill1Start": "Skill3Start",
+      "BossAttack1": "Attack1",
+      "Hit1Additive": "Hit1",
+      "Skill4End": "Skill3End",
+      "Skill4Loop1": "Skill3Loop",
+      "Skill4Loop2": "Skill3Loop",
+      "Skill4Start": "Skill3Start",
+      "Skill4Trans": "Skill2Trans",
+      "Skill5End": "Skill3End",
+      "Skill5Loop": "Skill3Loop",
+      "Skill5Start": "Skill3Start",
+      "RideSwim": "RideFlyHover",
+      "Born": "FlyShow",
+      "JumpFall": "FlyGliding",
+      "SitDownEnd": "Alert",
+      "SitDownLoop": "Idle",
+      "SitDownStart": "Relax",
+      "SwimSlow": "RideFlyGliding",
+      "Swim": "FlyGliding",
+      "SwimIdle": "FlyHover",
+      "TurnL180": "MoveL",
+      "TurnL45": "MoveL",
+      "TurnR180": "MoveR",
+      "TurnR45": "MoveR",
+      "Jump": "FlyStart",
+      "Landing": "FlyLanding",
+      "AskPat": "Show",
+      "DragHold": "FlyHover"
+    },
+    "model": {
+      "glb": "forms/Gho_MingLong3Ar_001/model.glb",
+      "scale": 1.3,
+      "heightCm": 168,
+      "yawOffsetDeg": 0,
+      "groundOffsetY": 0,
+      "shader": "toon",
+      "eyeMaterial": "MI_Gho_MingLong3Ar_001_Es"
+    },
+    "variants": [
+      {
+        "id": "normal",
+        "name": "原生",
+        "materials": {}
+      }
+    ],
+    "anchors": {
+      "root": "Root",
+      "pelvis": "Bip001-Pelvis",
+      "neck": "Bip001-Neck",
+      "head": "Bip001-Head",
+      "headTip": "Bip001-HeadNub",
+      "mouth": "Bip001-Head",
+      "leftFoot": "Bip001-L-Foot",
+      "rightFoot": "Bip001-R-Foot"
+    },
+    "animations": {
+      "slots": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "run": "Run",
+        "jump": "Jump",
+        "fall": "JumpFall",
+        "land": "Landing",
+        "landHeavy": "Stun",
+        "drag": "SwimIdle",
+        "sleepStart": "SleepStart",
+        "sleepLoop": "SleepLoop",
+        "sleepEnd": "SleepEnd",
+        "sleepStand": "SleepStand",
+        "happy": "Happy",
+        "relax": "Relax",
+        "sad": "Sad",
+        "shock": "Shock",
+        "alert": "Alert",
+        "anger": "Anger",
+        "fear": "Fear",
+        "show": "Show",
+        "callOut": "CallOut",
+        "stun": "Stun",
+        "hit": "Hit2",
+        "skill1": "Skill1Loop",
+        "skill2": "Skill2Loop1",
+        "skill3Start": "Skill3Start",
+        "skill3Loop": "Skill3Loop",
+        "skill3End": "Skill3End",
+        "die": "Die",
+        "swim": "Swim",
+        "askPat": "AskPat"
+      },
+      "allClips": [
+        {
+          "name": "ArFear",
+          "durationMs": 1500
+        },
+        {
+          "name": "ArSad",
+          "durationMs": 1500
+        },
+        {
+          "name": "ArShow",
+          "durationMs": 1500
+        },
+        {
+          "name": "ArCallOut",
+          "durationMs": 1500
+        },
+        {
+          "name": "ArDie",
+          "durationMs": 2967
+        },
+        {
+          "name": "ArIdle",
+          "durationMs": 3333
+        },
+        {
+          "name": "ArRun",
+          "durationMs": 933
+        },
+        {
+          "name": "ArWalk",
+          "durationMs": 1333
+        },
+        {
+          "name": "ArHit3",
+          "durationMs": 2667
+        },
+        {
+          "name": "ArSkill1Loop",
+          "durationMs": 500
+        },
+        {
+          "name": "ArSkill2Loop1",
+          "durationMs": 2267
+        },
+        {
+          "name": "ArSkill2Loop2",
+          "durationMs": 1633
+        },
+        {
+          "name": "ArSkill3Start",
+          "durationMs": 933
+        },
+        {
+          "name": "ArSkill3Loop",
+          "durationMs": 1000
+        },
+        {
+          "name": "ArSkill3End",
+          "durationMs": 1800
+        },
+        {
+          "name": "ArFlyHover",
+          "durationMs": 1467
+        },
+        {
+          "name": "ArFlyGliding",
+          "durationMs": 6000
+        },
+        {
+          "name": "LookBase",
+          "durationMs": 167
+        },
+        {
+          "name": "LookBaseDelta",
+          "durationMs": 167
+        },
+        {
+          "name": "LookDown",
+          "durationMs": 167
+        },
+        {
+          "name": "LookLeft",
+          "durationMs": 167
+        },
+        {
+          "name": "LookRight",
+          "durationMs": 167
+        },
+        {
+          "name": "LookUp",
+          "durationMs": 167
+        },
+        {
+          "name": "JQ11CS03010",
+          "durationMs": 2067
+        },
+        {
+          "name": "JQ11CS03040",
+          "durationMs": 1000
+        },
+        {
+          "name": "JQ11CS03080",
+          "durationMs": 1067
+        },
+        {
+          "name": "AttackFly",
+          "durationMs": 3967
+        },
+        {
+          "name": "JQ11CS20131",
+          "durationMs": 2000
+        },
+        {
+          "name": "JQ11CS20160",
+          "durationMs": 2533
+        },
+        {
+          "name": "JQ11CS20190",
+          "durationMs": 2033
+        },
+        {
+          "name": "JQ11CS20210",
+          "durationMs": 467
+        },
+        {
+          "name": "JQ11CS20240",
+          "durationMs": 233
+        },
+        {
+          "name": "JQ11CS20250",
+          "durationMs": 300
+        },
+        {
+          "name": "JQ11CS20260",
+          "durationMs": 2633
+        },
+        {
+          "name": "JQ11CS22040",
+          "durationMs": 2000
+        },
+        {
+          "name": "JQ11CS22050",
+          "durationMs": 2000
+        },
+        {
+          "name": "JQ11CS25080",
+          "durationMs": 6000
+        },
+        {
+          "name": "JQ11CS25090",
+          "durationMs": 4000
+        },
+        {
+          "name": "JQ11CS25110",
+          "durationMs": 3133
+        },
+        {
+          "name": "JQ11CS25120",
+          "durationMs": 4467
+        },
+        {
+          "name": "JQ11CS25130",
+          "durationMs": 2967
+        },
+        {
+          "name": "JQ11CS25140",
+          "durationMs": 3167
+        },
+        {
+          "name": "JQ11CS25170",
+          "durationMs": 6500
+        },
+        {
+          "name": "JQ11CS25180",
+          "durationMs": 1500
+        },
+        {
+          "name": "JQ11CS25210",
+          "durationMs": 833
+        },
+        {
+          "name": "JQ11CS25260",
+          "durationMs": 1000
+        },
+        {
+          "name": "Alert",
+          "durationMs": 4667
+        },
+        {
+          "name": "Anger",
+          "durationMs": 1500
+        },
+        {
+          "name": "Fear",
+          "durationMs": 1500
+        },
+        {
+          "name": "Happy",
+          "durationMs": 1500
+        },
+        {
+          "name": "MoveL",
+          "durationMs": 1033
+        },
+        {
+          "name": "MoveR",
+          "durationMs": 1033
+        },
+        {
+          "name": "Relax",
+          "durationMs": 8567
+        },
+        {
+          "name": "Sad",
+          "durationMs": 1500
+        },
+        {
+          "name": "Shock",
+          "durationMs": 1500
+        },
+        {
+          "name": "Show",
+          "durationMs": 1500
+        },
+        {
+          "name": "SleepStand",
+          "durationMs": 6000
+        },
+        {
+          "name": "Stun",
+          "durationMs": 3333
+        },
+        {
+          "name": "Attack1",
+          "durationMs": 2667
+        },
+        {
+          "name": "Attack1Alt",
+          "durationMs": 133
+        },
+        {
+          "name": "Attack1End",
+          "durationMs": 1967
+        },
+        {
+          "name": "Attack1Start",
+          "durationMs": 700
+        },
+        {
+          "name": "Attack2",
+          "durationMs": 2667
+        },
+        {
+          "name": "CallOut",
+          "durationMs": 1500
+        },
+        {
+          "name": "Die",
+          "durationMs": 2967
+        },
+        {
+          "name": "Hit1",
+          "durationMs": 1000
+        },
+        {
+          "name": "Hit2",
+          "durationMs": 2000
+        },
+        {
+          "name": "Hit3",
+          "durationMs": 2667
+        },
+        {
+          "name": "Skill1End",
+          "durationMs": 2000
+        },
+        {
+          "name": "Skill1Loop",
+          "durationMs": 500
+        },
+        {
+          "name": "Skill1Start",
+          "durationMs": 500
+        },
+        {
+          "name": "Skill2End",
+          "durationMs": 1733
+        },
+        {
+          "name": "Skill2Loop1",
+          "durationMs": 2267
+        },
+        {
+          "name": "Skill2Loop2",
+          "durationMs": 1633
+        },
+        {
+          "name": "Skill2Start",
+          "durationMs": 400
+        },
+        {
+          "name": "Skill2Trans",
+          "durationMs": 333
+        },
+        {
+          "name": "Skill3End",
+          "durationMs": 1800
+        },
+        {
+          "name": "Skill3Loop",
+          "durationMs": 1000
+        },
+        {
+          "name": "Skill3Start",
+          "durationMs": 933
+        },
+        {
+          "name": "FlyAnger",
+          "durationMs": 1500
+        },
+        {
+          "name": "FlyAttack1",
+          "durationMs": 2667
+        },
+        {
+          "name": "FlyAttack11",
+          "durationMs": 267
+        },
+        {
+          "name": "FlyAttack1End",
+          "durationMs": 1733
+        },
+        {
+          "name": "FlyAttack1Start",
+          "durationMs": 933
+        },
+        {
+          "name": "FlyAttack2",
+          "durationMs": 2667
+        },
+        {
+          "name": "FlyBossSkill1Loop",
+          "durationMs": 900
+        },
+        {
+          "name": "FlyBossSkill1Start",
+          "durationMs": 500
+        },
+        {
+          "name": "FlyBossSkill2End",
+          "durationMs": 2000
+        },
+        {
+          "name": "FlyBossSkill2Loop1",
+          "durationMs": 1333
+        },
+        {
+          "name": "FlyBossSkill2Loop2",
+          "durationMs": 1600
+        },
+        {
+          "name": "FlyBossSkill2Start",
+          "durationMs": 400
+        },
+        {
+          "name": "FlyBossSkill2Trans",
+          "durationMs": 333
+        },
+        {
+          "name": "FlyBossSkill3Loop",
+          "durationMs": 1000
+        },
+        {
+          "name": "FlyBossSkill3Start",
+          "durationMs": 933
+        },
+        {
+          "name": "FlyBossSkill4End",
+          "durationMs": 2367
+        },
+        {
+          "name": "FlyBossSkill4Loop1",
+          "durationMs": 800
+        },
+        {
+          "name": "FlyBossSkill4Loop2",
+          "durationMs": 1333
+        },
+        {
+          "name": "FlyBossSkill4Start",
+          "durationMs": 700
+        },
+        {
+          "name": "FlyBossSkill4Trans",
+          "durationMs": 467
+        },
+        {
+          "name": "FlyCommand",
+          "durationMs": 1733
+        },
+        {
+          "name": "FlyHappy",
+          "durationMs": 1667
+        },
+        {
+          "name": "FlyHit1",
+          "durationMs": 1000
+        },
+        {
+          "name": "FlyHit2",
+          "durationMs": 2000
+        },
+        {
+          "name": "FlyHit3",
+          "durationMs": 1000
+        },
+        {
+          "name": "FlyHit4Loop",
+          "durationMs": 3667
+        },
+        {
+          "name": "FlyHit4Start",
+          "durationMs": 1533
+        },
+        {
+          "name": "FlyIdle",
+          "durationMs": 1667
+        },
+        {
+          "name": "FlyProvoke",
+          "durationMs": 1500
+        },
+        {
+          "name": "FlyRelease",
+          "durationMs": 2433
+        },
+        {
+          "name": "FlyShock",
+          "durationMs": 1500
+        },
+        {
+          "name": "FlyShow",
+          "durationMs": 1500
+        },
+        {
+          "name": "FlyYingDui",
+          "durationMs": 1167
+        },
+        {
+          "name": "RideFlyGliding",
+          "durationMs": 6000
+        },
+        {
+          "name": "RideFlyHover",
+          "durationMs": 1467
+        },
+        {
+          "name": "RideIdle",
+          "durationMs": 3333
+        },
+        {
+          "name": "RideRun",
+          "durationMs": 933
+        },
+        {
+          "name": "FlyGliding",
+          "durationMs": 6000
+        },
+        {
+          "name": "FlyHover",
+          "durationMs": 1467
+        },
+        {
+          "name": "FlyLanding",
+          "durationMs": 1533
+        },
+        {
+          "name": "FlyStart",
+          "durationMs": 2533
+        },
+        {
+          "name": "Idle",
+          "durationMs": 3333
+        },
+        {
+          "name": "Run",
+          "durationMs": 933
+        },
+        {
+          "name": "Walk",
+          "durationMs": 1333
+        }
+      ]
+    },
+    "flows": {
+      "sleep": {
+        "enter": "SleepStart",
+        "loop": "SleepLoop",
+        "exit": "SleepEnd",
+        "standBy": "SleepStand",
+        "mandatoryExit": true
+      },
+      "requestPet": {
+        "enter": "Alert",
+        "loop": "Relax",
+        "exit": "Happy",
+        "mandatoryExit": false
+      },
+      "chargeSkill": {
+        "enter": "Skill3Start",
+        "loop": "Skill3Loop",
+        "exit": "Skill3End",
+        "mandatoryExit": true
+      }
+    },
+    "audio": {
+      "voice": {
+        "Alert": "audio/7fd7b288f9fd4c82fd53d6104dd9d34e3b500c70b5e8a5ed19ab1af518dd0bef.wav",
+        "Anger": "audio/6cc1e35a7c07af09aa530ad7bbe607399972460ab6843201e24348ffdd4c96f6.wav",
+        "CallOut": "audio/d55a40e066d406665c6b89f5f94116b5056840b3335065d3daa8c5a0d7fe8cba.wav",
+        "Die": "audio/ed3464d8a09ae0a6a390e4c3e5e1de8f265e82f2afece6a05c1276195dc0868e.wav",
+        "Fear": "audio/4247bd058ccf8bfc20c92889b2fc8a0c25cafd78a2de8e2149b6e991dd9e21b2.wav",
+        "Happy": "audio/b89aa7826000e238a1db666b9785934133193eff9e805623b834d4118442d2dd.wav",
+        "Hit2": "audio/8642e6e12b9fa614b83a1e207e122b1508bcfa398f89db5f06bb4a8add7ca6f0.wav",
+        "Hit3": "audio/f31236bdc83379bd2eb3cb0fed4148573659c90320342ae8a26657fa9a3ee47b.wav",
+        "Relax": "audio/e16c37c8f693a440f2608ce6c8ef4d9fc4f83b30bb6e8b5f434ea6016564df57.wav",
+        "Sad": "audio/2ecd33f4a440b3f880f7103acaaf83d69f25d5b9056801f32057c50a663e4280.wav",
+        "Shock": "audio/55f404c57430552540332acef29986e26615714b0b1d9b46bc1d02b8997104ac.wav",
+        "Show": "audio/ed05e53fd697649279117d3ef04a8538a3e9eb368741aa945ba096103a02c765.wav",
+        "Skill1Loop": "audio/d804ae5db23e9e859bd23f3c3e7e3ae6969babe1d71f6a91018b1eae1bd21ecc.wav",
+        "Skill2Loop1": "audio/678112baf0dc7ac8abcc2ba000527f2dd0bf26143df3a8b6f0e6ac13336c1469.wav",
+        "Skill3Loop": "audio/8b8b920b0c09d5ecbddfacffc7c6e2345677ec8b4076b6edba247f9a018eb07a.wav"
+      },
+      "sfx": {
+        "Alert": "audio/f1f9efe001d4910c5077618ff7616fdcdc24d7ba1d743471d7e77f8093ecf7b1.wav",
+        "Anger": "audio/8d8dd23f1a6b7674b3c27e8d6bb68375bb1557bbc2c8c98b8cbbd7cce467f942.wav",
+        "CallOut": "audio/89036976adb0512cf4f6e4a325b17c9f9474fd9ac95384f6f34623db46949a94.wav",
+        "Die": "audio/20bd165fb504bc9794f9fa9f549d873afb0020ffabf95bb5ab202e670346ebd3.wav",
+        "Fear": "audio/3b47996d744dc7b2126707c64dcdbb8b626c2f1b42f0e39b565965278560ff72.wav",
+        "Happy": "audio/c9c60f5ef25555fbe6a836ac2b8e8f7fa3bec42383609a13a3975329c9a8c906.wav",
+        "Hit2": "audio/384f4dcc1f5a78d8ef1f1ba5a28a9cd4e515290c8fc006cf69d0d2ab0a753332.wav",
+        "Hit3": "audio/00ee7335c6b272fd01c98903a298cddd2de8fcbc8c7d77612f3cfeb9450c1987.wav",
+        "Relax": "audio/9dc75e3a17b430f17be7c9a0c20acad14a9e48a4b7adf164f12c260f90ba428b.wav",
+        "Sad": "audio/989498b23b11efcbf23e301adc11a1828ad8e76058718ec7f225b93ae183458b.wav",
+        "Shock": "audio/ff57c069ff9b8144b50979fabdd95820e3212a7b578bbdc3faa155aa28a57d62.wav",
+        "Show": "audio/dae4c4a6684f06b770f718603ccf1aa7b16edc804cee48c74d8f11b00efcb7c5.wav",
+        "Skill1Loop": "audio/2a57d8f7e340f9f94c07817439bb9e14b080e9aaece0276cb2e5ffbc9200d27f.wav",
+        "Skill2Loop1": "audio/8bbde48efcab6c15dab7f0181a92657364f0976e9221756dff69c0f16689c2d1.wav",
+        "Skill3Loop": "audio/e763aefc6206fe2611f721be16d7d3d6d1eb26ded031bc3661bfaa62607162e5.wav"
+      },
+      "format": "wav",
+      "defaultPitch": 1
+    }
+  }
+]

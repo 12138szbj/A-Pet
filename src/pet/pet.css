@@ -1,0 +1,361 @@
+:root {
+  --bg-glass: rgba(14, 12, 24, 0.86);
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(183, 158, 255, 0.48);
+  --accent: #8b6ef3;
+  --glow: #b79eff;
+  --signal: #5eead4;
+  --ink: #f4f1fd;
+  --ink-dim: #a8a0c4;
+  --font-ui: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--font-ui);
+  user-select: none;
+}
+
+body.browser-preview {
+  background: radial-gradient(circle at 50% 60%, #1d1734 0%, #0b0a14 78%);
+}
+
+.petRoot {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.petActor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.petCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  cursor: grab;
+}
+.petCanvas.dragging {
+  cursor: grabbing;
+}
+.petCanvas.pinching {
+  cursor: move;
+}
+
+/* Darkroom Optical Speech Bubble */
+.speechBubble {
+  position: absolute;
+  left: 50%;
+  bottom: 90%;
+  transform: translateX(-50%);
+  max-width: 260px;
+  min-width: 110px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--bg-glass);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  animation: bubbleIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.speechBubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--bg-glass);
+  border-right: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* Darkroom Optical Radial Menu */
+.radialMenu {
+  position: fixed;
+  width: 270px;
+  height: 270px;
+  transform: translate(-50%, -50%);
+  z-index: 3000;
+  pointer-events: auto;
+  animation: radialPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes radialPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.radial-ring {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: radial-gradient(circle, rgba(16, 14, 28, 0.25) 0%, rgba(12, 10, 22, 0.65) 100%);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+.radial-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--bg-glass);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+.radial-center:hover {
+  border-color: var(--glow);
+  color: var(--ink);
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.radial-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 52px;
+  margin-left: -32px;
+  margin-top: -26px;
+  border-radius: 14px;
+  background: var(--bg-glass);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    transform 0.15s;
+}
+.radial-item span {
+  font-size: 14px;
+  color: var(--glow);
+  line-height: 1;
+}
+.radial-item small {
+  font-size: 10px;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.radial-item:hover {
+  border-color: var(--signal);
+  background: rgba(34, 29, 56, 0.94);
+}
+.radial-item:hover small {
+  color: var(--ink);
+}
+.radial-item.active {
+  border-color: var(--signal);
+  box-shadow: 0 0 16px rgba(94, 234, 212, 0.3);
+}
+
+.petCanvas {
+  touch-action: none;
+}
+.speechBubble {
+  width: max-content;
+  overflow-wrap: anywhere;
+}
+.radial-item[data-index="0"] {
+  transform: translate(0, -106px);
+}
+.radial-item[data-index="1"] {
+  transform: translate(76px, -75px);
+}
+.radial-item[data-index="2"] {
+  transform: translate(106px, 0);
+}
+.radial-item[data-index="3"] {
+  transform: translate(76px, 75px);
+}
+.radial-item[data-index="4"] {
+  transform: translate(0, 106px);
+}
+.radial-item[data-index="5"] {
+  transform: translate(-76px, 75px);
+  border-color: var(--glow);
+}
+.radial-item[data-index="6"] {
+  transform: translate(-106px, 0);
+}
+.radial-item[data-index="7"] {
+  transform: translate(-76px, -75px);
+}
+.radial-center {
+  font-size: 16px;
+  width: 42px;
+  height: 42px;
+}
+.radial-item small {
+  font-size: 11px;
+  color: var(--ink);
+}
+.browserHint {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--bg-glass);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-size: 12px;
+  backdrop-filter: blur(12px);
+}
+.browserHint button {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glow);
+  background: var(--accent);
+  color: #fff;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.radial-exit {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 30px);
+  transform: translateX(-50%);
+  height: 28px;
+  width: 60px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--bg-glass);
+  border: 1px solid var(--line);
+  font: 12px "Microsoft YaHei UI";
+}
+.radial-exit:hover {
+  border-color: var(--glow);
+}
+
+.sceneChoices {
+  position: absolute;
+  inset: 14px 24px;
+  border-radius: 18px;
+  padding: 10px;
+  background: rgba(17, 16, 30, 0.97);
+  color: var(--ink);
+  overflow-y: auto;
+  z-index: 10;
+  font: 13px "Microsoft YaHei UI";
+}
+.sceneChoices button {
+  display: block;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  width: 100%;
+  padding: 10px 8px;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.sceneChoices button:hover {
+  background: #463b70;
+}
+.sceneChoices button:first-child {
+  color: #baadff;
+  margin-bottom: 6px;
+}
+
+.jumpShadow {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(ellipse, rgba(24, 10, 36, 0.84) 0%, transparent 72%);
+  border-radius: 50%;
+}
+
+.petRoot {
+  pointer-events: none;
+}
+.browserHint button {
+  pointer-events: auto;
+}
+.petRoot:has(.radialMenu:not([hidden])) {
+  z-index: 5;
+}
+.radial-item:disabled {
+  opacity: 0.55;
+}
+
+.radialMenu {
+  width: 218px;
+  height: 218px;
+}
+.radial-item[data-index="7"] {
+  transform: translate(-72px, -40px);
+}
+.radial-item[data-index="0"] {
+  transform: translate(0, -82px);
+}
+.radial-ring {
+  inset: 17px;
+  opacity: 0.7;
+}

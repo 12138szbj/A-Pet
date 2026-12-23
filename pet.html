@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A-Pet 1.0 · 多宠桌面伙伴</title>
+  </head>
+  <body>
+    <div id="petRoot">
+      <div id="petActor">
+        <canvas id="petCanvas"></canvas>
+        <div id="speechBubble" hidden></div>
+      </div>
+
+      <div id="radialMenu" hidden role="menu" aria-label="桌宠快捷轮盘">
+        <div class="radial-ring"></div>
+        <button class="radial-exit" data-action="exit" title="向右跑出屏幕后退出">退出</button>
+        <button class="radial-center" data-action="close" title="关闭">✕</button>
+        <button class="radial-item" data-index="0" data-action="studio">
+          <span>✦</span><small>3D工作室</small>
+        </button>
+        <button class="radial-item" data-index="7" data-action="wander">
+          <span>⌂</span><small>原地陪伴</small>
+        </button>
+      </div>
+
+      <!-- Browser-only preview hint bar (automatically hidden in native Tauri desktop mode) -->
+      <div id="browserHint" hidden>
+        <span>A-Pet 1.0 桌面宠物预览模式</span>
+        <button id="openStudioBtn">打开 3D 空间工作室 ↗</button>
+      </div>
+    </div>
+    <script type="module" src="/src/pet/main.ts"></script>
+  </body>
+</html>

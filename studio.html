@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A-Pet 1.0 · 伙伴工作台</title>
+  </head>
+  <body data-surface="home">
+    <section id="lobby" class="landing" aria-label="今日与伙伴">
+      <canvas id="firmament" aria-hidden="true"></canvas>
+      <header class="hub-tools">
+        <span class="seal"><i>✳</i> A-Pet <small>1.0</small></span
+        ><button id="homeSettings" title="首页设置">⚙　首页设置</button>
+      </header>
+      <div class="today">
+        <div id="timeBox"><small id="calendar"></small><strong id="now"></strong></div>
+        <div id="dayInfo">
+          <button id="sky" title="设置天气城市 · Open-Meteo"></button>
+          <button id="todayWork" title="编辑今日安排">
+            <small>今日安排　↗</small><span id="nextTask"></span>
+          </button>
+        </div>
+      </div>
+      <div id="carousel" aria-label="伙伴卡片"></div>
+      <div id="fileCard" hidden>
+        <div class="fileTop">
+          <span>伙伴档案</span><button id="closeFile" aria-label="关闭档案">✕</button>
+        </div>
+        <h1 id="cardTitle"></h1>
+        <p id="cardMeta"></p>
+        <label class="nickname">昵称<input id="nickname" maxlength="20" placeholder="使用角色名" /></label>
+        <div id="palette"></div>
+        <div class="fileActions">
+          <button id="cover">更换背景</button><button id="clearCover">移除背景</button
+          ><button id="resetTint">恢复配色</button
+          ><input id="bgFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+        </div>
+        <button id="swapFire" hidden>与旧版另一份火神档案互换</button>
+        <button id="into" class="enter">进入动作工作台　↗</button>
+      </div>
+      <div id="homeNote" role="status"></div>
+    </section>
+    <dialog id="todaySettings" class="editorDialog">
+      <form id="settingsForm">
+        <div class="fileTop">
+          <h2>首页设置</h2>
+          <button type="button" class="mini-btn" id="cancelHome">取消</button>
+        </div>
+        <div class="homeChecks">
+          <label><input id="showClock" type="checkbox" /> 时钟</label
+          ><label><input id="showWeather" type="checkbox" /> 天气</label
+          ><label><input id="showWork" type="checkbox" /> 今日安排</label
+          ><label><input id="animate" type="checkbox" /> 背景流动</label>
+        </div>
+        <label>天气城市<input id="city" maxlength="60" placeholder="输入城市名" /></label>
+        <p class="hint-text">默认北京。启用后向 Open-Meteo 查询城市及天气，每半小时刷新，无需定位。</p>
+        <label
+          >今日安排 <span id="workDate"></span
+          ><textarea id="tasks" maxlength="2000" rows="5" placeholder="每行一项，首页显示前两项"></textarea>
+        </label>
+        <label
+          >工作台闲置多少秒后进入空间动作场<input id="idleSeconds" type="number" min="0" max="86400" required
+        /></label>
+        <p class="hint-text">0 表示关闭。首页单独保存，整套方案导出包含城市、日程及卡片背景。</p>
+        <button class="accent-btn" type="submit">保存首页</button>
+      </form>
+    </dialog>
+    <section id="actionField" class="landing" hidden aria-label="空间动作场">
+      <div id="tiles"></div>
+      <button id="orb" title="双击剪辑当前动作">
+        <canvas width="480" height="480" id="orbCanvas"></canvas>
+      </button>
+      <div id="fieldCaption"></div>
+      <button id="backEdit">返回工作台　Esc</button>
+    </section>
+    <header class="top-bar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">✳</span>
+        <b>A-Pet</b><button id="partnersOpen" class="mini-btn" title="返回伙伴首页">首页</button>
+        <button id="projectOpen" class="mini-btn">方案</button
+        ><button id="keysOpen" class="mini-btn" title="编辑工作室快捷键">快捷键</button
+        ><button id="soundOpen" class="mini-btn" title="配置角色叫声和动作效果音">声音</button>
+      </div>
+
+      <div class="center-pills" role="tablist" aria-label="工作台视图">
+        <button class="pill-btn" data-panel="motion">动作剪辑</button>
+        <button class="pill-btn active" data-panel="scene">动作情景</button>
+
+        <button class="pill-btn" data-panel="render">镜头与外观</button>
+        <button class="pill-btn" data-panel="game">交互游戏</button
+        ><button class="pill-btn" data-panel="physics">物理</button>
+        <button class="pill-btn" data-panel="monitors">屏幕</button
+        ><button class="pill-btn" data-panel="model">导入 GIF / GLB</button>
+      </div>
+
+      <div class="top-actions">
+        <button id="discard" class="ghost-btn" title="撤回未同步的修改，恢复桌面正在使用的版本">
+          撤回草稿
+        </button>
+        <button id="syncPetBtn" class="accent-btn">同步到桌宠</button>
+        <div class="theme-toggle" role="group" aria-label="明暗校准">
+          <button id="themeDark" aria-pressed="true" title="深空暗室">☾</button>
+          <button id="themeLight" aria-pressed="false" title="浅色校准">☼</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left/Center 3D Optical Viewport -->
+      <section class="viewport-shell" id="viewportShell" aria-label="3D 光学主视口">
+        <div class="optical-ring" aria-hidden="true">
+          <svg viewBox="0 0 320 320">
+            <g id="studioDialTicks" transform="translate(160 160)"></g>
+            <circle
+              cx="160"
+              cy="160"
+              r="146"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="0.6"
+              opacity="0.16"
+            />
+            <circle
+              cx="160"
+              cy="160"
+              r="146"
+              fill="none"
+              stroke="var(--signal)"
+              stroke-width="1.4"
+              stroke-dasharray="92 825"
+              opacity="0.65"
+            />
+          </svg>
+        </div>
+
+        <canvas id="studioCanvas"></canvas>
+
+        <div id="stageFloor" aria-hidden="true"></div>
+        <div class="preview-line" id="previewLine" hidden></div>
+        <div class="preview-hint" id="previewHint">拖动环绕 · 滚轮缩放</div>
+        <div class="crosshair-hud" id="crosshairHud">
+          <span id="telemetryCoords">YAW -22° · PITCH 8°</span>
+          <span id="telemetryStats">108 骨骼 · 27 动作 · 60 FPS</span>
+        </div>
+
+        <!-- Top Floating Viewport Bar -->
+        <div class="vp-header">
+          <div class="vp-title-wrap">
+            <span class="vp-badge" id="vpFormBadge">3D GLB</span>
+            <strong id="vpClipName">Idle</strong>
+            <span class="vp-sub" id="vpClipMeta">8.00s · 骨骼动画</span>
+          </div>
+          <div class="vp-toggles">
+            <button id="btnGrid" class="vp-chip" aria-pressed="false">透明网格</button>
+            <button id="btnSkeleton" class="vp-chip" aria-pressed="false">骨骼透视</button>
+
+            <button id="btnResetCam" class="vp-chip">桌面镜头</button>
+          </div>
+        </div>
+
+        <!-- Drop overlay for drag-and-drop .glb import -->
+        <div id="dropOverlay" hidden>
+          <div class="drop-card">
+            <strong>松开导入 GIF 动作或预览 GLB 模型</strong>
+            <span>GIF 可多选 · GLB 每次一个</span>
+          </div>
+        </div>
+
+        <!-- Bottom Floating Glass Transport Capsule -->
+        <div class="vp-transport">
+          <button id="btnJumpIn" title="跳至入点">|&lt;</button>
+          <button id="btnStepPrev" title="后退 1/30 秒">‹</button>
+          <button id="btnPlayPause" class="play-btn" title="播放 / 暂停 (Space)">❚❚ 暂停</button>
+          <button id="btnStepNext" title="前进 1/30 秒">›</button>
+          <button id="btnJumpOut" title="跳至出点">&gt;|</button>
+          <span class="vp-sep"></span>
+          <span id="timecodeText" class="mono">0.00s / 8.00s</span>
+        </div>
+      </section>
+
+      <!-- Right Docked Dual Sidebar (Upper: Inspector / Lower: 27-Clip Library) -->
+      <aside class="right-rail">
+        <section class="inspector-card" aria-label="3D 属性检查器">
+          <div class="insp-panel" data-panel-body="game" hidden>
+            <h2>捏捏实验室</h2>
+            <p class="hint-text">在左侧直接拖动不同部位。桌面按住 Ctrl 再拖动。右键拖动预览可旋转。</p>
+            <div id="gameRanges"></div>
+            <div class="insp-section-head">
+              <span>分区反馈</span><button class="mini-btn" id="tryFeedback">预览反馈</button>
+            </div>
+            <div id="parts"></div>
+            <div class="param-grid">
+              <label class="wide">抓取气泡 · 同步首段台词<input id="partLine" maxlength="80" /></label>
+              <label>捏住时眼神<select id="partEye"></select></label
+              ><label>松手后动作<select id="partAction"></select></label>
+              <button class="mini-btn wide" id="editPinch">进入「捏捏」情景编辑完整分支</button>
+            </div>
+            <p class="hint-text" id="grabStatus">点到模型时会自动选中对应部位。</p>
+            <button class="mini-btn" id="resetPart">还原此部位</button>
+          </div>
+          <div class="insp-panel" data-panel-body="monitors" hidden>
+            <div class="insp-section-head">
+              <h2>屏幕检测</h2>
+              <button class="mini-btn" id="rescan">重新检测</button>
+            </div>
+            <div id="monitorMap"></div>
+            <div class="param-grid">
+              <label class="wide">桌宠活动范围<select id="screenMode"></select></label>
+            </div>
+            <p id="monitorNote" class="hint-text"></p>
+            <div id="monitorList"></div>
+          </div>
+          <div class="insp-panel" data-panel-body="physics" hidden>
+            <div class="insp-section-head">
+              <h2>桌面物理</h2>
+              <button id="resetPhysics" class="mini-btn">恢复默认</button>
+            </div>
+            <div id="trialBtns">
+              <button data-test="jump">试跳</button><button data-test="walk">试走</button
+              ><button data-test="run">试跑</button><button data-test="fall">试落下</button>
+            </div>
+            <p id="physicsStatus" class="hint-text"></p>
+            <button class="mini-btn" id="jumpDrop">设置三档落地情景 →</button>
+            <div id="physicsRanges"></div>
+          </div>
+          <div class="insp-panel" data-panel-body="render" hidden>
+            <div class="insp-section-head">
+              <span>桌面镜头</span
+              ><label class="switch-inline"><input id="wander" type="checkbox" />自主活动</label>
+            </div>
+            <div class="slider-row">
+              <span>侧转角度</span><input type="range" id="viewAngle" min="0" max="120" step="1" /><em
+                id="angleText"
+              ></em>
+            </div>
+            <div class="seg-row" id="presets">
+              <button data-angle="0">正面</button><button data-angle="27">GIF 斜前</button
+              ><button data-angle="48">斜侧</button><button data-angle="72">侧身</button>
+            </div>
+            <div class="slider-row">
+              <span>桌宠高度</span
+              ><input id="rngPetHeight" type="range" min="80" max="760" step="5" value="260" /><em
+                id="valPetHeight"
+                class="mono"
+                >260px</em
+              >
+            </div>
+            <div id="extraCamera"></div>
+            <p id="sizeHint" class="hint-text"></p>
+            <div class="insp-section-head">
+              <span>形态与配色</span>
+              <small id="currentModelTag">131-恶魔狼</small>
+            </div>
+            <div class="seg-row" id="formSwitcher"></div>
+            <div class="seg-row" id="variantSwitcher"></div>
+            <div class="insp-section-head">
+              <span>动漫描边与光照</span>
+              <label class="switch-inline"
+                ><input id="chkOutline" type="checkbox" checked /><span>描边</span></label
+              >
+            </div>
+            <div class="slider-row">
+              <span>描边粗细</span>
+              <input id="rngOutlineWidth" type="range" min="0.5" max="4.0" step="0.05" value="1.85" />
+              <em id="valOutlineWidth" class="mono">1.85px</em>
+            </div>
+            <div class="swatch-row" id="outlineSwatches">
+              <span class="swatch-label">描边色</span>
+              <button
+                data-color="#281936"
+                class="swatch active"
+                style="--c: #281936"
+                title="深紫黑（推荐）"
+              ></button>
+              <button data-color="#14101c" class="swatch" style="--c: #14101c" title="纯曜石墨"></button>
+              <button data-color="#48245c" class="swatch" style="--c: #48245c" title="暗绛紫"></button>
+              <button data-color="#1d3557" class="swatch" style="--c: #1d3557" title="幽蓝"></button>
+              <input id="colorOutlineCustom" type="color" value="#281936" title="自定义描边色" />
+            </div>
+            <div class="toggle-pair">
+              <label class="check-chip"
+                ><input id="chkCel" type="checkbox" checked /><span>赛璐璐分层光照</span></label
+              >
+              <div class="mini-slider">
+                <span>轮廓光</span>
+                <input id="rngRim" type="range" min="0" max="1.2" step="0.05" value="0.48" />
+              </div>
+            </div>
+
+            <div class="insp-section-head">
+              <span>主光方向 · 0° 正前，负左正右</span
+              ><button class="mini-btn" id="lightReset">恢复主光</button>
+            </div>
+            <div class="slider-row">
+              <span>水平角</span><input id="keyAzimuth" type="range" min="-180" max="180" step="1" /><em
+                id="keyAzimuthVal"
+              ></em>
+            </div>
+            <div class="slider-row">
+              <span>仰角</span><input id="keyElevation" type="range" min="-90" max="90" step="1" /><em
+                id="keyElevationVal"
+              ></em>
+            </div>
+            <div class="insp-section-head">
+              <span>日常眼神 · 熟睡闭眼 / 摔晕蚊香眼</span>
+              <button id="btnEyeAuto" class="mini-btn active">自动眨眼</button>
+            </div>
+            <div class="eye-grid" id="eyeGrid"></div>
+          </div>
+
+          <!-- Panel 2: Motion & Slot Binding -->
+          <div class="insp-panel" data-panel-body="motion" hidden>
+            <div class="insp-section-head">
+              <span>动作剪辑</span><button class="mini-btn" id="saveTake">另存为动作</button>
+              <button id="btnResetClip" class="mini-btn">重置本段</button>
+            </div>
+
+            <div class="slider-row">
+              <span>动作交叉淡化</span>
+              <input id="rngFade" type="range" min="0" max="0.6" step="0.02" value="0.22" />
+              <em id="valFade" class="mono">0.22s</em>
+            </div>
+            <div class="io-grid">
+              <label
+                ><span>入点 IN (s)</span><input id="inpInTime" type="number" step="0.05" min="0" value="0"
+              /></label>
+              <label
+                ><span>出点 OUT (s)</span><input id="inpOutTime" type="number" step="0.05" min="0" value="8"
+              /></label>
+            </div>
+            <div class="toggle-pair">
+              <label class="check-chip"
+                ><input id="chkLoop" type="checkbox" checked /><span>循环区间</span></label
+              >
+              <label class="check-chip"><input id="chkReverse" type="checkbox" /><span>反向播放</span></label>
+            </div>
+
+            <div class="insp-section-head">
+              <b>速度关键帧</b><button id="addRate" class="mini-btn">＋ 在播放头插入</button>
+            </div>
+            <div class="rateRow">
+              <label>固定倍率<input id="fixedRate" type="number" min=".05" max="8" step=".05" /></label
+              ><button class="mini-btn" id="clearRates">清除变速</button>
+            </div>
+            <p class="hint-text" id="keyHint">双击下方时间轴添加关键帧，拖动圆点调整时刻和速度。</p>
+            <div id="rateRows"></div>
+            <div class="scene-row" id="sliceTools" hidden>
+              <button id="renameTake" class="mini-btn">重命名</button
+              ><button id="removeTake" class="mini-btn">删除动作</button>
+            </div>
+          </div>
+
+          <div class="insp-panel" data-panel-body="model" hidden>
+            <section id="legacy" hidden>
+              <h3>旧版动作替换</h3>
+              <p class="hint-text">以下旧设置仍生效。可以逐项恢复模型动作，已导入素材仍保留。同步后生效。</p>
+              <div id="legacyItems"></div>
+            </section>
+            <div class="insp-section-head">
+              <span>GIF 动作库</span><button id="pickGif" class="accent-btn small">＋ 导入 GIF</button>
+            </div>
+            <input id="gifInput" type="file" accept=".gif,image/gif" multiple hidden />
+            <p class="hint-text">可多选或拖入左侧。选好首尾帧后，在「动作情景」从右侧动作库拖到画布即可。</p>
+            <div id="gifControls" hidden>
+              <div class="scene-row">
+                <b id="gifTitle"></b><button id="removeGif" class="mini-btn">移出库</button>
+              </div>
+              <div class="param-grid">
+                <label>首帧（从 0 起）<input id="firstFrame" type="number" min="0" /></label>
+                <label>末帧（含）<input id="lastFrame" type="number" min="0" /></label>
+                <label
+                  >原图朝向<select id="gifDir">
+                    <option value="-1">向左</option>
+                    <option value="1">向右</option>
+                  </select></label
+                >
+                <label>高度比例<input id="gifScale" type="number" min=".2" max="1.3" step=".05" /></label>
+              </div>
+              <div class="scene-bottom">
+                <button id="copyGif" class="mini-btn">复制剪辑</button
+                ><button id="editGif" class="ghost-btn">动作剪辑 →</button>
+              </div>
+            </div>
+            <p id="gifStatus" class="hint-text" role="status"></p>
+            <div class="insp-section-head">
+              <span>动作模块</span><button id="pickMotion" class="accent-btn small">＋ 加载动作</button>
+            </div>
+            <input type="file" hidden id="moduleFile" accept=".glb,.json" />
+            <p class="hint-text" id="moduleHelp">
+              选择 .petmotion.json 或同骨架 GLB。GLB 只取骨骼旋转，忽略位移和缩放。
+            </p>
+            <div id="modulePicker" hidden>
+              <select id="availableTakes" aria-label="选择外部动作"></select>
+              <input id="takeLabel" maxlength="64" placeholder="动作名" aria-label="动作名" />
+              <button id="addMotion" class="accent-btn small">加入动作库</button>
+            </div>
+            <div id="installedMotions"></div>
+            <p class="hint-text">提起和划水请在「动作情景」的「提住不动」「拖动划水」中编辑。</p>
+            <div class="insp-section-head"><span>外部 GLB · 仅本次预览</span></div>
+            <div class="import-actions">
+              <button id="btnPickGlb" class="ghost-btn">选择 GLB</button>
+              <button id="btnRestoreWolf" class="ghost-btn">恢复内置角色</button>
+            </div>
+            <input id="glbFileInput" type="file" accept=".glb" hidden />
+            <p class="status-note" id="importStatusText">已加载内置角色包</p>
+          </div>
+        </section>
+
+        <!-- Lower Right: Searchable 27-Clip Skeletal Library -->
+        <section class="clip-bin" aria-label="3D 骨骼动作库">
+          <div class="bin-head">
+            <span>动作库</span>
+            <small id="clipCountBadge" class="mono">27</small>
+          </div>
+          <input
+            id="clipSearch"
+            type="search"
+            placeholder="搜索动作名（如 Idle / Sleep / Happy / Skill）..."
+          />
+          <div id="partsBox" hidden>
+            <button id="poolAsset" title="可嵌套的加权动作夹">＋ 动作夹</button
+            ><button id="voiceAsset" title="拖到动作上，单独抽取台词">＋ 台词</button
+            ><button id="gateAsset" title="常规与升级两个分支">＋ 计数</button>
+            <button id="waitAsset" title="完成或超时后进入不同动作">＋ 等待</button
+            ><button id="refToggle">子情景 ▾</button><button id="generate">描述生成</button>
+            <div id="refShelf" hidden></div>
+          </div>
+          <div class="clip-list" id="clipList"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Dedicated Continuous 3D NLE Timeline Dock -->
+    <footer class="nle-dock" aria-label="3D 连续时间轴">
+      <div id="sceneBar" hidden>
+        <select id="trigger" aria-label="切换情景"></select
+        ><button class="mini-btn" id="newScene">＋ 新建情景</button
+        ><button class="mini-btn" id="sceneSettings">情景设置</button
+        ><button class="mini-btn" id="fallSettings">落差</button
+        ><button class="mini-btn" id="recovery" hidden>恢复</button><span id="sceneStatus"></span
+        ><button class="mini-btn" id="desktopShow" title="在对应的桌宠上播放已同步的情景">桌面演示</button
+        ><button class="accent-btn small" id="previewScene">▶ 试播情景</button>
+      </div>
+      <div id="toolsRow">
+        <button id="passWait" hidden>完成等待</button><button id="failWait" hidden>超时</button>
+        <div id="sceneTip" hidden></div>
+        <button id="undoScene">撤销</button><button id="redoScene">重做</button
+        ><button id="groupSelection">成组</button> <button id="expandGraph">大画布</button
+        ><button id="tidy">整理</button><button id="zoomOut">−</button><button id="zoomFit">适配</button
+        ><button id="zoomIn">＋</button>
+      </div>
+      <div id="nleHead" class="nle-head">
+        <div class="nle-tabs">
+          <span id="timelineName" class="nle-tab active">动作时间轴</span>
+          <span id="timelineHint" class="nle-tab muted">点选一段查看参数</span>
+        </div>
+        <div class="nle-right">
+          <span id="rangeSummary" class="mono">IN 0.00s — OUT 8.00s</span>
+          <span id="syncToast" class="sync-toast" hidden>已同步到桌宠 ✓</span>
+        </div>
+      </div>
+
+      <div id="sceneTrack"></div>
+      <button hidden id="trash" title="拖至此处移除，或点此删除已选节点">
+        <svg
+          width="17"
+          height="18"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        >
+          <path d="M2 5h16M7 5V2h6v3M4 5l1 13h10l1-13M8 8v7m4-7v7" /></svg
+        >移除
+      </button>
+      <div class="timeline-track" id="timelineTrack">
+        <div class="tl-ruler" id="tlRuler"></div>
+        <div class="tl-wave" aria-hidden="true"></div>
+        <div id="curve">
+          <svg id="curvePlot" preserveAspectRatio="none" viewBox="0 0 1000 100">
+            <polyline
+              id="ratePath"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+          <div id="rateDots"></div>
+        </div>
+        <div class="tl-mask left" id="tlMaskLeft"></div>
+        <div class="tl-mask right" id="tlMaskRight"></div>
+        <div class="tl-active-border" id="tlActiveBorder"></div>
+        <button class="tl-handle in" id="handleIn" title="拖动调整入点 IN"></button>
+        <button class="tl-handle out" id="handleOut" title="拖动调整出点 OUT"></button>
+        <div class="tl-playhead" id="tlPlayhead">
+          <span class="ph-cap"></span>
+          <span class="ph-line"></span>
+        </div>
+      </div>
+    </footer>
+
+    <div id="comboInspector" hidden>
+      <div class="popHead">
+        <b id="stepLabel">当前节点</b><button id="deleteStep" title="移除此节点">删除</button
+        ><button id="closeProps" aria-label="关闭属性">✕</button>
+      </div>
+      <div id="weights"></div>
+      <div class="param-grid">
+        <label class="wide"
+          >节点名称<input id="nodeName" maxlength="24" placeholder="默认使用素材名"
+        /></label>
+      </div>
+      <div class="param-grid" id="gateParams" hidden>
+        <label>常规触发次数<input type="number" id="gateAfter" min="1" max="100" /></label
+        ><label>闲置重置（秒）<input type="number" id="gateReset" min="0" max="3600" /></label
+        ><small class="wide">到次数后下一次改走升级支路，再从头计数。0 秒表示不超时。</small
+        ><button class="mini-btn" id="swapGate">交换两路</button
+        ><button class="mini-btn" id="clearGate">重置试播计数</button>
+      </div>
+      <div class="param-grid" id="speechParams" hidden>
+        <label class="wide">台词内容 · 留空为静默<input id="words" maxlength="160" /></label
+        ><label>文字语言<select id="language"></select></label
+        ><small id="speechNote" class="wide">每次独立抽一条。请用目标语言填写内容。</small>
+      </div>
+      <div id="waitParams" class="param-grid" hidden>
+        <label
+          >完成条件<select id="waitKind">
+            <option value="pet">点击或摸摸</option>
+            <option value="tap">单击身体</option>
+            <option value="rub">往返摸摸</option>
+            <option value="delay">计时结束</option>
+          </select></label
+        ><label
+          >从上段开始计时（秒）<input id="waitSeconds" type="number" min=".2" max="600" step=".1" /></label
+        ><small class="wide"
+          >首线完成，次线超时，后续连线默认完成。Shift 点线标可换分支。未接超时则结束，纯计时走完成。</small
+        ><button class="mini-btn wide" id="swapWait">交换两路</button>
+      </div>
+      <div id="refParams" class="param-grid" hidden>
+        <label class="wide">子情景<select id="refName"></select></label
+        ><button class="mini-btn wide" id="openRef">打开子情景</button>
+      </div>
+      <div id="nodeParams" class="param-grid">
+        <div class="wide source-row">
+          <label>动作来源<select id="stepSource"></select></label
+          ><button id="cutStep" class="mini-btn" title="单独编辑这一段，不影响其他情景">单独剪辑</button>
+        </div>
+        <label
+          >播放方式<select id="stepPlay">
+            <option value="once">完整播一次</option>
+            <option value="loop">指定秒数 · 整轮</option>
+            <option value="seconds">随机秒数 · 整轮</option>
+            <option value="cycles">随机轮数</option>
+          </select></label
+        >
+        <label
+          ><span id="holdLabel">循环时长（秒）</span
+          ><input id="stepHold" type="number" min=".1" max="600" step=".1" /></label
+        ><label id="maxLabel" hidden
+          ><span id="maxText"></span><input id="stepMax" type="number" min=".1" max="600" step=".1" /></label
+        ><small class="wide" id="periodNote"></small>
+        <label>段落倍率<input id="stepSpeed" type="number" min=".05" max="8" step=".05" /></label>
+        <label
+          >桌面位移<select id="stepMotion">
+            <option value="still">保持原地</option>
+            <option value="walk">步行</option>
+            <option value="run">小跑</option>
+            <option value="jump">跳跃位移 · 跟随整段</option>
+            <option value="cursor">靠近光标 · 可离地</option>
+            <option value="project">跑到鼠标正下方 · 沿地面</option>
+          </select></label
+        >
+        <label
+          >转入淡化（秒）<input
+            id="stepFade"
+            type="number"
+            min="0"
+            max="1.5"
+            step=".05"
+            placeholder="沿用全局"
+        /></label>
+        <label id="jumpSplit"><input type="checkbox" id="newJump" />单独起跳</label>
+        <p id="joinHint" class="wide hint-text">相邻跳跃默认共用一条抛物线。勾选后先落地再起跳。</p>
+        <label>眼神<select id="stepEye"></select></label>
+        <label
+          >侧转角度<select id="stepAngle">
+            <option value="-1">随桌面镜头</option>
+            <option value="0">正面 · 0°</option>
+            <option value="27">斜前 · 27°</option>
+            <option value="45">斜侧 · 45°</option>
+            <option value="72">侧身 · 72°</option>
+          </select></label
+        >
+        <button class="mini-btn wide" id="appendLine">＋ 接出台词卡</button>
+      </div>
+    </div>
+    <dialog class="editorDialog" id="dropDialog">
+      <h2>按脚底离地高度触发</h2>
+      <p class="hint-text">松开或向上抛起后，取最高点到当前屏幕脚底线的距离。单位为桌面逻辑像素。</p>
+      <div class="param-grid">
+        <label>开始落地动作<input type="number" id="lowPx" min="1" max="7999" /></label
+        ><label>开始眩晕<input type="number" id="highPx" min="2" max="8000" /></label>
+      </div>
+      <p id="dropNote" class="hint-text"></p>
+      <div id="dropLinks"></div>
+      <div class="scene-row">
+        <button class="mini-btn" id="noDrop">取消</button
+        ><button class="accent-btn" id="saveDrop">保存落差</button>
+      </div>
+    </dialog>
+    <dialog class="editorDialog" id="restoreDialog">
+      <h2>恢复内置情景</h2>
+      <div id="restoreList"></div>
+      <button id="cancelRestore" class="mini-btn">关闭</button>
+    </dialog>
+    <dialog id="sceneDialog" class="editorDialog">
+      <h2 id="sceneHeading"></h2>
+      <div class="param-grid">
+        <label class="wide" id="nameWrap"
+          >情景名称<input id="sceneName" maxlength="32" placeholder="例如 午后散步"
+        /></label>
+        <label class="wide" id="eventWrap">如何触发<select id="sceneEvent"></select></label>
+        <label class="wide" id="templateWrap"
+          >初始内容<select id="template">
+            <option value="empty">空白画布</option>
+            <option value="copy">复制当前画布</option>
+            <option value="pool">随机三选一</option>
+            <option value="roam">分组自主活动</option>
+            <option value="rapid">三次惊吓后生气</option>
+            <option value="voice">双语台词示例</option>
+          </select></label
+        >
+      </div>
+      <div id="gestureParams" class="param-grid" hidden>
+        <label>按键修饰<select id="mods"></select></label
+        ><label id="partWrap">点击部位<select id="targetPart"></select></label
+        ><label id="letterWrap" hidden>按键<select id="keyCode"></select></label
+        ><label id="msWrap" hidden
+          >按住至少（毫秒）<input id="holdMs" type="number" min="200" max="6000" step="50"
+        /></label>
+      </div>
+      <div id="ruleParams" class="param-grid" hidden>
+        <label id="clockWrap">每天本机时间<input id="clockTime" type="time" /></label>
+        <label id="intervalWrap">间隔分钟数<input id="minutes" type="number" min="1" max="1440" /></label>
+        <label id="blankWrap">连续点击次数<input id="blankCount" type="number" min="1" max="10" /></label>
+        <label id="blankMsWrap">限时（毫秒）<input id="blankMs" type="number" min="200" max="5000" /></label>
+        <label class="wide" id="globalWrap"
+          ><input type="checkbox" id="globalKey" /> 注册为 Windows 全局快捷键</label
+        >
+      </div>
+      <div class="param-grid" id="careParams" hidden>
+        <label>最短间隔（分钟）<input id="careMin" type="number" min=".1" max="1440" step=".1" /></label
+        ><label>最长间隔（分钟）<input id="careMax" type="number" min=".1" max="1440" step=".1" /></label>
+      </div>
+      <div class="param-grid" id="rapidParams" hidden>
+        <label>一组点击数<input type="number" id="taps" min="2" max="10" /></label
+        ><label>组内限时（毫秒）<input type="number" id="windowMs" min="200" max="5000" /></label
+        ><label>组间冷却（毫秒）<input type="number" id="coolMs" min="0" max="15000" /></label>
+      </div>
+      <p id="sceneNote" class="hint-text"></p>
+      <div class="scene-row">
+        <button class="mini-btn" id="removeScene">删除情景</button
+        ><button class="mini-btn" id="resetScene">还原默认</button
+        ><button id="cancelScene" class="ghost-btn">取消</button
+        ><button id="applyScene" class="accent-btn">保存</button>
+      </div>
+    </dialog>
+    <dialog id="sliceDialog" class="editorDialog">
+      <form id="sliceForm">
+        <h2 id="sliceHeading">另存为动作</h2>
+        <div class="param-grid">
+          <label class="wide">动作名称<input id="sliceName" required maxlength="36" /></label>
+        </div>
+        <p class="hint-text" id="sliceInfo"></p>
+        <div class="scene-row">
+          <button id="cancelSlice" type="button" class="ghost-btn">取消</button
+          ><button class="accent-btn" id="confirmSlice">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="editorDialog" id="keysDialog">
+      <h2>工作室快捷键</h2>
+      <p>按住 Shift 点选并列候选，再用「成组」创建动作夹。</p>
+      <div id="keysList"></div>
+      <p id="keyNote" role="status"></p>
+      <div class="scene-row">
+        <button id="keysReset" class="mini-btn">默认键位</button
+        ><button id="keysCancel" class="ghost-btn">取消</button
+        ><button class="accent-btn" id="keysSave">保存键位</button>
+      </div>
+    </dialog>
+    <dialog class="editorDialog" id="makeDialog">
+      <h2>描述生成情景</h2>
+      <p>在本机识别条件和动作。可编辑下方例句，然后预览。</p>
+      <textarea id="requestText" rows="3" maxlength="240">
+当我在桌面空白处点击四下时，宠物跑到鼠标下方</textarea
+      >
+      <div id="examples"></div>
+      <p id="proposal" role="status"></p>
+      <div class="scene-row">
+        <button id="makeCancel" class="mini-btn">取消</button
+        ><button id="makePreview" class="ghost-btn">解析预览</button
+        ><button id="makeApply" class="accent-btn" disabled>加入画布</button>
+      </div>
+    </dialog>
+    <dialog class="editorDialog" id="projectDialog">
+      <h2>方案导入与导出</h2>
+      <p>
+        完整方案包含伙伴名册、各自情景、设置、快捷键、选段、GIF
+        和已加入的动作模块。导入会载入新草稿，确认同步后桌宠才切换。导入前自动保留上次草稿和快捷键。
+      </p>
+      <div class="scene-row">
+        <button class="mini-btn" id="exportProject">导出完整方案</button
+        ><button class="ghost-btn" id="pickProject">选择方案</button>
+      </div>
+      <input hidden id="projectFile" type="file" accept=".petv2,.json" />
+      <p role="status" id="projectNote"></p>
+      <div class="scene-row">
+        <button class="mini-btn" id="recoverProject">恢复导入前</button
+        ><button class="ghost-btn" id="projectClose">关闭</button
+        ><button class="accent-btn" id="importProject" disabled>导入草稿</button>
+      </div>
+    </dialog>
+    <dialog class="editorDialog" id="soundDialog">
+      <h2>宠物声音</h2>
+      <p>切换动作时自动跟随。桌宠的安静模式会静音，只使用清单中的录音，缺少同名录音时默认静音。</p>
+      <label class="scene-row"><input type="checkbox" id="soundEnabled" /> 启用动作声音</label>
+      <div class="levels">
+        <label for="masterLevel">总音量</label><input id="masterLevel" type="range" /><output
+          id="masterVal"
+        ></output>
+        <label for="voiceLevel">角色叫声</label><input type="range" id="voiceLevel" /><output
+          id="voiceVal"
+        ></output
+        ><label for="fxLevel">动作音效</label><input type="range" id="fxLevel" /><output id="fxVal"></output>
+      </div>
+      <label>指定动作<select id="soundClip"></select></label>
+      <label>发声方式<select id="soundMapping"></select></label>
+      <p id="soundNote"></p>
+      <p id="soundState" role="status"></p>
+      <div class="scene-row">
+        <button id="testSound" class="mini-btn">试听</button
+        ><button id="soundClose" class="accent-btn">完成</button>
+      </div>
+    </dialog>
+    <dialog id="cutDialog">
+      <h2 id="cutTitle">单独剪辑</h2>
+      <p class="hint-text">只改变选中段落的范围和方向。倍率仍与素材设置相乘。</p>
+      <div class="param-grid">
+        <label>入点（秒）<input id="cutIn" type="number" min="0" step=".01" /></label>
+        <label>出点（秒）<input id="cutOut" type="number" min="0" step=".01" /></label>
+      </div>
+      <div class="toggle-pair">
+        <label class="check-chip"><input id="cutReverse" type="checkbox" />倒放这一段</label
+        ><span class="mono" id="cutLength"></span>
+      </div>
+      <p class="hint-text" id="cutError" role="status"></p>
+      <div class="scene-row">
+        <button id="inheritCut" class="mini-btn">跟随素材</button>
+        <button id="cancelCut" class="ghost-btn">取消</button>
+        <button id="applyCut" class="accent-btn">应用并试播</button>
+      </div>
+    </dialog>
+    <div id="alert" role="status" hidden></div>
+    <script type="module" src="/src/studio/main.ts"></script>
+  </body>
+</html>
