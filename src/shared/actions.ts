@@ -171,6 +171,7 @@ export function prepareConfig(cfg: PetRuntimeConfig, legacy = false) {
     }
   }
   if (typeof cfg.lineStyle !== "string") cfg.lineStyle = "";
+  cfg.lineMode = cfg.lineMode === "nsfw" ? "nsfw" : "sfw";
   const oldStyle = !cfg.dialogueVersion;
   cfg.game.feedback.wings ??= structuredClone(defaultPinch.feedback.wings);
   if (oldStyle) tuneParts(cfg);
@@ -263,7 +264,18 @@ export function prepareConfig(cfg: PetRuntimeConfig, legacy = false) {
     }
     tune(s, id, cfg);
   }
-  cfg.dialogueVersion = 1;
+  // Keep feedback editor and the active, separately wired line in sync.
+  if (cfg.scenes.pinch && cfg.dialogueVersion !== 2) {
+    const s = cfg.scenes.pinch;
+    for (const [i, n] of s.steps.entries())
+      if (n.part) {
+        const act = outputs(s, i)[0];
+        if (!act) continue;
+        const v = outputs(s, act.to, true)[0];
+        if (v && s.steps[v.to].suggestion) cfg.game.feedback[n.part].line = s.steps[v.to].line;
+      }
+  }
+  cfg.dialogueVersion = 2;
   return cfg;
 }
 function clickSource(cfg: PetRuntimeConfig) {
@@ -306,7 +318,8 @@ export function example(id: Trigger, cfg?: PetRuntimeConfig) {
   return scene;
 }
 function buildExample(id: Trigger): PetScene {
-  if (id === "pinch") return pinchPreset({ game: defaultPinch, formId: "Dem_Daemo3_001" } as PetRuntimeConfig);
+  if (id === "pinch")
+    return pinchPreset({ game: defaultPinch, formId: "Dem_Daemo3_001" } as PetRuntimeConfig);
   if (id === "carry" || id === "stroke" || id === "stay")
     return { enabled: true, steps: [step(id === "carry" ? "SwimIdle" : id === "stroke" ? "Swim" : "Idle")] };
   if (id === "ask") return petRequest();

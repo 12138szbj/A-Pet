@@ -16,6 +16,8 @@ export const archiveKey = "archived-fire";
 export function normalizeRoster(c: Profile) {
   const r = c.roster,
     active = family(c.formId);
+  if (!["economy", "balanced", "smooth"].includes(r.quality || "balanced")) delete r.quality;
+  if (r.fruitKey !== undefined && !/^[A-Z]?$/.test(r.fruitKey)) r.fruitKey = "F";
   const oldVisible = r.visible || [];
   const normalized: Record<string, Profile> = {};
   const entries = Object.entries(r.profiles);
@@ -109,6 +111,20 @@ export function mergeQuickChanges(draft: Profile, old: Profile, live: Profile) {
 }
 
 export function archivedIssue(c: Profile, forms: Form[]) {
+  const key = c.roster.fruitKey ?? "F";
+  if (key)
+    for (const profile of [c, ...Object.values(c.roster.profiles)])
+      for (const scene of Object.values(profile.scenes)) {
+        const g = scene.gesture;
+        if (
+          scene.enabled &&
+          g?.kind === "key" &&
+          g.code === "Key" + key &&
+          ["Ctrl", "Alt"].every((v) => g.mods.includes(v)) &&
+          !g.mods.includes("Shift")
+        )
+          return "可可果与情景快捷键冲突，请在交互游戏中换键";
+      }
   for (const profile of Object.values(c.roster.profiles)) {
     const f = forms.find((t) => t.id === profile.formId);
     if (!f) return "缺少伙伴模型 " + profile.formId;

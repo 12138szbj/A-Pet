@@ -16,10 +16,11 @@ export function installSplitters(family: () => string, resize: () => void) {
     const tab = body.dataset.panel;
     const scene = tab === "scene",
       split = tab === "motion" || tab === "model";
+    const wide = ["render", "game", "physics"].includes(tab || "");
     const width = clamp(custom.rail ?? (scene ? 354 : 368), 304, Math.max(304, innerWidth * 0.54));
     const reserved = clamp(
-      custom.dock ?? (scene ? innerHeight * 0.41 : innerHeight > 740 ? 178 : 146),
-      scene ? 214 : 124,
+      custom.dock ?? (scene ? innerHeight * 0.47 : wide ? innerHeight * 0.35 : innerHeight > 740 ? 186 : 150),
+      scene ? 214 : wide ? 164 : 124,
       Math.min(innerHeight * 0.66, innerHeight - 296),
     );
     body.style.setProperty("--rail", px(width));
@@ -32,9 +33,11 @@ export function installSplitters(family: () => string, resize: () => void) {
     card.style.height = split ? px(height) : "";
     for (const id of Object.keys(handles) as Divider[]) {
       const bar = handles[id];
-      bar.hidden = id === "dock" ? dock.hidden : id === "inspector" ? !split : false;
+      bar.hidden = id === "dock" ? dock.hidden && !wide : id === "inspector" ? !split : wide;
       if (bar.hidden) continue;
-      const box = (id === "rail" ? rail : id === "dock" ? dock : card).getBoundingClientRect();
+      const box = (
+        id === "rail" ? rail : id === "dock" ? (wide ? rail : dock) : card
+      ).getBoundingClientRect();
       if (id === "rail")
         Object.assign(bar.style, { left: px(box.left - 12), top: px(box.top), height: px(box.height) });
       else
@@ -84,7 +87,11 @@ export function installSplitters(family: () => string, resize: () => void) {
     let pos = 0,
       base = 0;
     const current = () =>
-      id === "rail" ? rail.offsetWidth : id === "dock" ? dock.offsetHeight : card.offsetHeight;
+      id === "rail"
+        ? rail.offsetWidth
+        : id === "dock"
+          ? (dock.hidden ? rail : dock).offsetHeight
+          : card.offsetHeight;
     const point = (e: PointerEvent) => (id === "rail" ? e.clientX : e.clientY);
     const shift = (n: number) => {
       custom[id] = base + (id === "inspector" ? 1 : -1) * n;

@@ -77,7 +77,10 @@ export function extract(im) {
   const cAccent = mainRgb[0] > mainRgb[2] + 30 ? "#f0a672" : "#5eead4";
   return [cDark, cMain, cSoft, cAccent];
 }
-export function atmosphere(canvasNode, moving, getPalette) {
+export function atmosphere(canvasNode, moving, getPalette, state) {
+  let offset = NaN;
+  const positions = new Map(),
+    deck = document.getElementById("carousel");
   const wrapper = document.querySelector("#lobby");
   let time = 0,
     stable = false,
@@ -554,7 +557,7 @@ export function atmosphere(canvasNode, moving, getPalette) {
 
   function frame(ts) {
     raf = 0;
-    if (wrapper.hidden || document.hidden) return;
+    if (wrapper.hidden || document.hidden || document.body.dataset.suspended) return;
     const raw = ts - last || 16,
       dt = clamp(raw, 1, 55);
     last = ts;
@@ -576,6 +579,151 @@ export function atmosphere(canvasNode, moving, getPalette) {
       framesFast = 0;
     }
     paint(dt);
+    const { cards, index, focus, slide } = state();
+    const items = cards.map((card, id) => ({ id, real: id === index })),
+      pinned = focus ? index : -1;
+    const target = clamp(index + slide, 0, cards.length - 1),
+      focusDt = clamp(raw, 1, 160);
+    if (!Number.isFinite(offset) || stable) offset = target;
+    offset = mix(offset, target, 1 - exp(-focusDt / 95));
+    if (Math.abs(offset - target) < 0.0005) offset = target;
+    const r = deck.getBoundingClientRect();
+    let ch = Math.min(r.height * 0.8, w * 0.34),
+      cw = ch,
+      fy = r.height * 0.51;
+    // Redesigned Landscape 1.66:1 Exhibition Spread when Focused!
+    let fw = Math.min(w * 0.74, r.height * 1.48);
+    let fh = Math.min(r.height * 0.84, fw / 1.66);
+    if (w < 900) {
+      ch = Math.min(r.height * 0.74, w * 0.66);
+      cw = ch;
+      fw = w * 0.95;
+      fh = r.height * 0.9;
+    }
+
+    const goals = [],
+      xs = [0];
+    for (const p of items) {
+      const q = positions.get(p.id) || { f: 0 };
+      q.f = mix(q.f || 0, p.id === pinned ? 1 : 0, stable ? 1 : 1 - exp(-focusDt / 72));
+      if (Math.abs(q.f - (p.id === pinned ? 1 : 0)) < 0.002) q.f = p.id === pinned ? 1 : 0;
+      positions.set(p.id, q);
+    }
+    const globalFocus = Math.max(0, ...Array.from(positions.values(), (v) => v.f || 0));
+
+    for (let i = 0; i < items.length; i++) {
+      const p = items[i],
+        e = cards[p.id],
+        q = positions.get(p.id);
+      const d = i - offset,
+        ad = Math.abs(d);
+      const lens = 0.18 + 0.82 / Math.pow(1 + 1.65 * ad * ad, 0.92);
+      let s = lens * (1 - 0.36 * globalFocus * (1 - q.f));
+      if (p.add) s *= 0.72;
+      const ww = mix(cw * s, fw, q.f),
+        hh = mix(ch * s, fh, q.f);
+      const rot = clamp(d * 4.2, -9, 9) * (1 - q.f),
+        a = (rot * Math.PI) / 180;
+      const half = (Math.abs(Math.cos(a)) * ww + Math.abs(Math.sin(a)) * hh) / 2 + 24;
+      goals.push({ p, e, q, ww, hh, rot, half, y: fy + Math.min(ad, 4) * ch * 0.018 * (1 - q.f) });
+      if (i)
+        xs[i] =
+          xs[i - 1] +
+          goals[i - 1].half +
+          half +
+          Math.max(16, w * 0.014) +
+          46 * Math.max(q.f, goals[i - 1].q.f);
+    }
+    const lo = Math.floor(clamp(offset, 0, Math.max(0, items.length - 1)));
+    const hi = Math.min(items.length - 1, lo + 1);
+    const center = items.length ? mix(xs[lo] || 0, xs[hi] || 0, offset - lo) : 0;
+
+    // Continuous Portal A -> B Aperture Dive Transformation!
+    const pDive = smoothstep(0.0, 0.78, portalProgress);
+    const orbDia = clamp(h * 0.275, 238, 278);
+    const orbRelY = h * 0.49 - r.top;
+
+    for (let i = 0; i < goals.length; i++) {
+      const { p, e, q, ww, hh, rot, half, y } = goals[i];
+      let x = w * 0.5 + xs[i] - center;
+      let yy = y,
+        wNow = ww,
+        hNow = hh,
+        cardOp = 1,
+        radius = "14px";
+
+      if (portalProgress > 0.001) {
+        const isHeroCard = p.real;
+        if (isHeroCard) {
+          // Shared Companion Card morphs seamlessly into Space B's center Optical Meniscus Orb!
+          x = mix(x, w * 0.5, pDive);
+          yy = mix(yy, orbRelY, pDive);
+          wNow = mix(ww, orbDia, pDive);
+          hNow = mix(hh, orbDia, pDive);
+          radius = Math.round(mix(14, orbDia * 0.5, pDive)) + "px";
+          cardOp = 1 - smoothstep(0.28, 0.74, portalProgress);
+        } else {
+          const dir = x >= w * 0.5 ? 1 : -1;
+          x += dir * pDive * 140;
+          cardOp = 1 - smoothstep(0.0, 0.42, portalProgress);
+        }
+      }
+
+      e.style.width = wNow.toFixed(1) + "px";
+      e.style.height = hNow.toFixed(1) + "px";
+      e.style.opacity = cardOp.toFixed(3);
+      e.style.setProperty("--card-radius", radius);
+      e.style.transform = `translate3d(${(x - wNow / 2).toFixed(1)}px,${(yy - hNow / 2).toFixed(1)}px,0) rotate(${(rot * (1 - pDive)).toFixed(2)}deg)`;
+
+      const ph = e.phys,
+        dist = Math.abs(i - offset),
+        peripheral = clamp(dist * 1.8, 0, 1) * (1 - q.f) * (1 - pDive);
+      if (ph) {
+        const hoverable = !stable && !drag?.moved && (!pinned || p.id !== pinned) && portalProgress < 0.01;
+        const tx = hoverable ? ph.tx : 0,
+          ty = hoverable ? ph.ty : 0,
+          tz = hoverable ? ph.tz : 0;
+        const stepT = Math.min(dt / 1000, 0.032);
+        for (const key of ["x", "y", "z"]) {
+          const v = "v" + key,
+            g = key === "x" ? tx : key === "y" ? ty : tz;
+          ph[v] += (g - ph[key]) * 210 * stepT;
+          ph[v] *= exp(-9 * stepT);
+          ph[key] += ph[v] * stepT;
+        }
+        let bob = 0,
+          rotWave = 0;
+        if (!stable && peripheral > 0) {
+          bob = peripheral * (13 * Math.sin(time * 1.05 + i * 1.4) + 3.5 * Math.sin(time * 0.61 + i * 0.8));
+          rotWave = peripheral * (3.2 * Math.sin(time * 0.85 + i * 1.7));
+          for (const rp of ripples) {
+            const age = time - rp.t,
+              dx = x - rp.x,
+              dy = r.top + yy - rp.y,
+              dd = Math.hypot(dx, dy);
+            const vv = dd - age * 480,
+              k = exp(-(vv * vv) / (2 * 72 * 72)) * exp(-age * 1.25) * Math.cos(vv / 30);
+            bob += peripheral * k * 12;
+            rotWave += peripheral * k * 3.5 * (dx >= 0 ? 1 : -1);
+          }
+        }
+        e.style.setProperty("--rx", stable ? "0deg" : ph.x.toFixed(2) + "deg");
+        e.style.setProperty("--ry", stable ? "0deg" : ph.y.toFixed(2) + "deg");
+        e.style.setProperty("--pressure", stable ? "1" : (1 - 0.055 * clamp(ph.z, -0.6, 1.2)).toFixed(3));
+        e.style.setProperty("--bob", bob.toFixed(2) + "px");
+        e.style.setProperty("--rz", rotWave.toFixed(2) + "deg");
+      }
+      const effFocus = q.f * (1 - pDive);
+      e.style.setProperty("--focus", effFocus.toFixed(3));
+      e.style.setProperty("--profileOpacity", clamp((effFocus - 0.25) / 0.55, 0, 1).toFixed(3));
+      e.style.zIndex =
+        p.id === pinned ? "100" : String(Math.max(1, 70 - Math.round(Math.abs(i - offset) * 7)));
+      const visible = cardOp > 0.01 && x + half > 0 && x - half < w;
+      e.style.setProperty("--turn", (rot * (1 - pDive)).toFixed(1) + "deg");
+      e.style.visibility = visible ? "visible" : "hidden";
+      e.tabIndex = visible && portalProgress < 0.05 ? 0 : -1;
+    }
+
     if (!stable) raf = requestAnimationFrame(frame);
   }
   canvas = canvasNode;

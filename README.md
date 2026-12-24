@@ -1,12 +1,28 @@
-# A-Pet 1.1
+# A-Pet 1.2
 
 Windows x64 上的 3D 桌面伙伴和动作编辑器。选一位伙伴陪你工作，也可以让恶魔狼、火神和冥古龙同时出现在桌面。每位伙伴都有自己的配色、情景、剪辑、声音和物理设置。
 
-**[下载 Windows x64 运行版](https://github.com/12138szbj/A-Pet/releases/download/v1.1/A-Pet-1.1-Windows-x64.exe)**　·　[1.1 发行页](https://github.com/12138szbj/A-Pet/releases/tag/v1.1)　·　[核对 SHA-256](https://github.com/12138szbj/A-Pet/releases/download/v1.1/SHA256SUMS)　·　[动作与声音清单](public/packs/demon-wolf/recordings.json)
+**[下载 Windows x64 运行版](https://github.com/12138szbj/A-Pet/releases/download/v1.2/A-Pet-1.2-Windows-x64.exe)**　·　[1.2 发行页](https://github.com/12138szbj/A-Pet/releases/tag/v1.2)　·　[核对 SHA-256](https://github.com/12138szbj/A-Pet/releases/download/v1.2/SHA256SUMS)　·　[动作与声音清单](public/packs/demon-wolf/recordings.json)
 
 ![伙伴首页](docs/home.png)
 
-## 1.1 更新
+## 1.2 更新
+
+- 首页按 R19 原型调整卡片比例、拖动惯性、展开档案和进出场时序。工作台保留可调分隔条与节点编辑。空间动作场支持聚合、卷带、矩阵和液态折跃，空格暂停，双击素材进入剪辑。
+- 按本机时间自动换色，06:00 起为日间，18:00 起为夜间。手选明暗后，可在「首页设置」重新勾选「自动明暗」。
+- 「物理 → 多宠渲染」可选省电、均衡或流畅。减少三宠同屏的蒙皮计算和重复绘制，修正冥古龙地面、飞行及剧情动作之间的横向漂移。
+- 台词分为 [SFW 工作版](docs/lines.md) 和 [NSFW 私下亲昵版](docs/lines-private.md)。在「台词 → 当前伙伴的台词库」按角色选择、应用并同步。默认使用 SFW，夜间不会自动换成亲昵版。旧方案里的自填台词保留，工作前请自行核对。
+- 更新前先导出方案，退出旧程序再启动。需要回退时可下载 [1.1](https://github.com/12138szbj/A-Pet/releases/tag/v1.1) 并使用更新前的备份。
+
+### 丢一颗可可果
+
+1. 在首页启动至少一位伙伴，保持桌宠可交互。按 **Ctrl + Alt + F**，按住鼠标左键，沿想抛出的方向拖动。不同的拖动距离和角度会改变预览轨迹。
+2. 松手抛出。伙伴追向落点，最先拿到果子的伙伴会开心，其他伙伴会失落。弹地、滚动和落点受地面与屏幕边界限制。
+3. 瞄准时右键或再按一次快捷键取消。可在「交互游戏」修改按键或关闭，改后同步到桌宠。
+
+![投掷方向与落点](docs/fruit.png)
+
+## 1.1 版本记录
 
 - 首页接入 R19 的 7,200 点流场。拖动翻卡、单击档案自动提色或切换色板，双击进入当前角色的空间动作场。支持聚合、卷带、矩阵和液态折跃。外围预览使用 613 份轻量动作条，中心使用实时骨骼。
 - 在分隔条上拖动调整侧栏、时间轴、情景区和素材库。双击复位，方向键微调。节点属性标题可拖动，右下角能改变尺寸。

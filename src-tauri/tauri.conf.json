@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "A-Pet",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "identifier": "com.petv2.demonwolf",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "pet",
-        "title": "A-Pet 1.1 桌宠",
+        "title": "A-Pet 1.2 桌宠",
         "url": "pet.html",
         "width": 1280,
         "height": 720,
@@ -28,7 +28,7 @@
       {
         "label": "studio",
         "dragDropEnabled": false,
-        "title": "A-Pet 1.1 · 伙伴工作台",
+        "title": "A-Pet 1.2 · 伙伴工作台",
         "url": "studio.html",
         "width": 1380,
         "height": 860,

@@ -1,3 +1,4 @@
+import { projectSkin } from "./projectSkin";
 import { PoseBridge } from "./poseBridge";
 import { resolveRig, flame } from "./rigFix";
 import { buildMotion, type MotionRef } from "./motions";
@@ -379,6 +380,11 @@ export class Pet3DEngine {
       sin = Math.sin(rad);
     for (const obj of this.hitMeshes) {
       const mesh = obj as THREE.Mesh;
+      const bounds = [l, r, b, t];
+      if (projectSkin(mesh as THREE.SkinnedMesh, cos, sin, bounds)) {
+        [l, r, b, t] = bounds;
+        continue;
+      }
       const count = mesh.geometry.attributes.position.count;
       const p = this.stagePoint;
       for (let i = 0; i < count; i++) {
@@ -982,7 +988,7 @@ export class Pet3DEngine {
   }
 
   public update(dt: number): void {
-    const safeDt = Math.min(dt, 0.05);
+    const safeDt = Math.min(dt, 0.09);
 
     if (this.mixer && this.currentAction && this.activeTrim) {
       if (!this.paused) {

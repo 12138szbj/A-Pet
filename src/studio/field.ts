@@ -1,3 +1,4 @@
+import { Membrane } from "./membrane";
 import { fieldSlot, fieldStep } from "./r19.js";
 import { poster } from "./portal";
 import { Player } from "../shared/player";
@@ -11,6 +12,11 @@ const wrap = (i: number, n: number) => ((i % n) + n) % n;
 
 export class Field {
   private live: Player;
+  private membrane = new Membrane();
+  private method = 1;
+  private page = 0;
+  private clock = 0;
+  private manual = false;
   private items: string[] = [];
   private pos = 0;
   private layout = 0;
@@ -50,10 +56,48 @@ export class Field {
         };
       });
     };
-    options("layouts", (i) => this.layoutTo(i));
+    options("layouts", (i) => {
+      this.manual = true;
+      this.layoutTo(i);
+    });
     options("energy", (i) => (this.force = i ? "swell" : "ripple"));
     options("rhythm", (i) => (this.rhythm = i ? "float" : "breathe"));
+    options("handoff", (i) => (this.method = i));
+    el("handoff").querySelectorAll("button")[1].click();
+    el("moreTiles").onclick = () => {
+      this.page = (this.page + 23) % (this.items.length - 1);
+      this.render();
+      this.morph = performance.now();
+      this.before = [];
+    };
+    const activity = () => {
+      this.lastInput = performance.now();
+      field.classList.remove("quiet");
+    };
+    for (const event of ["pointerdown", "keydown", "wheel"])
+      window.addEventListener(
+        event,
+        () => {
+          if (!field.hidden) activity();
+        },
+        true,
+      );
+    let pid = -1,
+      lastX = 0;
+    field.onpointerdown = (e) => {
+      if (e.button === 0 && !(e.target as Element).closest("button")) {
+        pid = e.pointerId;
+        lastX = e.clientX;
+        field.setPointerCapture(pid);
+      }
+    };
+    field.onlostpointercapture = () => (pid = -1);
     field.onpointermove = (e) => {
+      if (this.animated) this.membrane.swipe(e);
+      if (e.pointerId === pid) {
+        this.kick += (lastX - e.clientX) * 0.1;
+        lastX = e.clientX;
+      }
       this.x = e.clientX / innerWidth;
       this.y = e.clientY / innerHeight;
       this.lastInput = performance.now();
@@ -63,7 +107,7 @@ export class Field {
       if (this.pending || !e.deltaY) return;
       e.preventDefault();
       this.kick += Math.sign(e.deltaY) * 1.8;
-      this.choose(this.pos + Math.sign(e.deltaY));
+      this.rotate = performance.now() + 23000;
     };
     center.onclick = () => {
       clearTimeout(this.click);
@@ -78,7 +122,17 @@ export class Field {
     el("backEdit").onclick = () => this.exit();
     window.addEventListener("keydown", (e) => {
       if (field.hidden) return;
-      if (e.key === "Escape") this.exit();
+      if (e.code === "Space") {
+        e.preventDefault();
+        this.paused = !this.paused;
+        this.live.setPaused(this.paused);
+        field.classList.toggle("paused", this.paused);
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        this.exit();
+        return;
+      }
       if (e.key === "Enter") this.exit(this.items[this.pos]);
       if (e.key.startsWith("Arrow")) this.choose(this.pos + (/Right|Down/.test(e.key) ? 1 : -1));
     });
@@ -111,6 +165,9 @@ export class Field {
     if (!this.items.length) return;
     this.pos = Math.max(0, this.items.indexOf(p.cue?.clip));
     this.layout = Math.floor(Math.random() * 3);
+    this.manual = false;
+    this.page = 0;
+    this.membrane.refresh();
     this.last = 0;
     this.rotate = performance.now() + 23000;
     document.body.dataset.surface = "field";
@@ -140,6 +197,7 @@ export class Field {
     this.before = this.poses.map((p) => ({ ...p }));
     this.morph = performance.now();
     this.pending = true;
+    this.membrane.push(1, 0.5, this.method === 1 ? 410 : 180);
     const source = Array.from(el("tiles").children).find(
       (n) => (n as HTMLElement).dataset.clip === this.items[pos],
     );
@@ -153,7 +211,7 @@ export class Field {
       const path = Array.from({ length: 25 }, (_, i) => {
         const t = i / 24,
           arc = Math.sin(t * Math.PI),
-          ang = arc * 0.86,
+          ang = arc * [0.66, 0.12, 1.6][this.method],
           scale = 1 - t;
         const dx = scale * (x * Math.cos(ang) - y * Math.sin(ang)),
           dy = scale * (x * Math.sin(ang) + y * Math.cos(ang));
@@ -166,8 +224,9 @@ export class Field {
             "px) rotate(" +
             arc * 6.5 +
             "deg) scale(" +
-            (1 + 0.6 * t) +
+            (1 + 0.6 * t + arc * [0.24, 0.86, 0.12][this.method]) +
             ")",
+          borderRadius: 12 + 64 * t + "px",
           opacity: 1 - t * t,
           filter: "blur(" + arc * 3 + "px)",
         };
@@ -192,7 +251,13 @@ export class Field {
     field.classList.remove("paused");
     this.live.heading.dir = -1;
     center.dataset.clip = key;
-    el("fieldCaption").textContent = this.player.name(key) + "　·　双击剪辑";
+    el("fieldCaption").textContent =
+      (this.player.config().gifs.some((g) => g.id === key) ? "GIF" : "3D") +
+      "　·　" +
+      this.player.name(key) +
+      "　·　" +
+      this.player.duration(key).toFixed(2) +
+      "s";
     this.next = performance.now() + Math.min(13000, Math.max(7200, this.player.duration(key) * 1100));
   }
   private async image(img: HTMLImageElement, id: string) {
@@ -226,13 +291,19 @@ export class Field {
         const sprite = document.createElement("span");
         sprite.className = "strip";
         sprite.style.backgroundImage = 'url("' + url + '")';
-        sprite.style.animationDuration = Math.min(10, Math.max(0.65, this.player.duration(id))) + "s";
+        sprite.style.animationDuration = Math.max(0.3, this.player.duration(id)) / 0.35 + "s";
+        const rate = (v: number) => sprite.getAnimations().forEach((a) => a.updatePlaybackRate(v));
+        const b = img.parentElement!;
+        b.onpointerenter = () => rate(0.72 / 0.35);
+        b.onpointerleave = () => rate(1);
         img.replaceWith(sprite);
       }
     }
   }
   private render() {
     const tiles = el("tiles");
+    el("moreTiles").hidden = this.items.length <= 24;
+    this.membrane.refresh();
     field.dataset.layout = ["聚合", "卷带", "矩阵"][this.layout];
     el("layouts")
       .querySelectorAll("button")
@@ -241,9 +312,11 @@ export class Field {
     while (tiles.children.length < size) tiles.append(document.createElement("button"));
     Array.from(tiles.children).forEach((item, i) => {
       const button = item as HTMLButtonElement;
-      const n = wrap(this.pos + (i % 2 ? 1 : -1) * Math.ceil((i + 1) / 2), this.items.length),
+      const offset = wrap(this.page + i, this.items.length - 1);
+      const n = wrap(this.pos + (offset % 2 ? 1 : -1) * Math.ceil((offset + 1) / 2), this.items.length),
         key = this.items[n];
       button.className = "satellite";
+      button.style.setProperty("--prox", "0");
       button.style.setProperty("--delay", -i * 0.52 + "s");
       if (button.dataset.clip === key) return;
       button.title = this.player.name(key);
@@ -268,8 +341,17 @@ export class Field {
     const nodes = Array.from(el("tiles").children) as HTMLElement[];
     for (const [i, n] of nodes.entries()) {
       const goal = fieldSlot(this.layout, i, nodes.length);
-      const a = this.before[i] || { ...goal, x: 0, y: 0, size: 10, alpha: 0 };
-      const p = this.animated ? Math.max(0, Math.min(1, (now - this.morph - (i % 8) * 7) / 920)) : 1;
+      const a = this.before[i] || { ...goal, x: Math.sin(i) * 70, y: Math.cos(i) * 70, size: 46, alpha: 0 };
+      const p = this.animated
+        ? Math.max(
+            0,
+            Math.min(
+              1,
+              (now - this.morph - (i % 10) * 12 - (this.before.length ? 0 : 160)) /
+                (this.before.length ? 860 : 720),
+            ),
+          )
+        : 1;
       const t = p < 0.5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2,
         arc = Math.sin(Math.PI * t);
       const u = a.x + (goal.x - a.x) * t,
@@ -280,7 +362,15 @@ export class Field {
       const size = (a.size + (goal.size - a.size) * t) * (1 + arc * 0.045);
       const alpha = a.alpha + (goal.alpha - a.alpha) * t;
       this.poses[i] = { ...goal, x, y, size, alpha };
-      if (p === 1 && n.matches(":hover")) continue;
+      const dx = innerWidth * (this.x - 0.5) - x * scale,
+        dy = innerHeight * (this.y - 0.5) - y * scale;
+      const near = Math.hypot(dx, dy) < 265;
+      if (near || n.style.getPropertyValue("--prox") !== "0") {
+        n.style.setProperty("--prox", String(Math.max(0, 1 - Math.hypot(dx, dy) / 265)));
+        n.style.setProperty("--lx", 70 + (dx * 140) / (size * scale) + "px");
+        n.style.setProperty("--ly", 70 + (dy * 140) / (size * scale) + "px");
+      }
+      if (p === 1 && n.matches(":hover") && Math.abs(this.kick) < 0.01) continue;
       const breath = this.animated && this.rhythm === "float" ? Math.sin(now * 0.0017 + i) * 5 : 0;
       n.style.transform =
         "translate(-50%,-50%) translate3d(" +
@@ -298,15 +388,21 @@ export class Field {
         ")";
       n.style.opacity = String(alpha);
       n.style.pointerEvents = alpha < 0.22 ? "none" : "auto";
-      n.style.zIndex = String(400 + Math.round(goal.z));
+      n.style.zIndex = String(Math.min(490, Math.max(20, 300 + Math.round(goal.z))));
     }
-    field.classList.toggle("quiet", now - this.lastInput > 5500);
+    field.classList.toggle("quiet", now - this.lastInput > 7500);
   }
   tick(now: number) {
-    if (document.hidden || now - this.last < 41) return;
-    if (now > this.next && !this.paused && !field.querySelector(".satellite:hover,#orb:hover"))
+    if (document.hidden || now - this.last < 15) return;
+    if (
+      this.animated &&
+      now > this.next &&
+      now - this.lastInput > 7500 &&
+      !this.paused &&
+      !field.querySelector(".satellite:hover,#orb:hover")
+    )
       this.choose(this.pos + 1);
-    if (now > this.rotate && this.animated && !this.paused)
+    if (now > this.rotate && !this.manual && this.animated && !this.paused)
       this.layoutTo(wrap(this.layout + 1 + Math.floor(Math.random() * 2), 3));
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.place(now, dt);
@@ -315,6 +411,13 @@ export class Field {
       engine = p.engine;
     p.draw(dt, p.advance(dt), true, 0);
     if (p.loading) return;
+    const trim = p.cue.edit;
+    this.membrane.draw(
+      dt,
+      Math.min(1, Math.max(0, (p.time - trim.inTime) / Math.max(0.001, trim.outTime - trim.inTime))),
+      now,
+      this.animated,
+    );
     const ctx = this.ctx,
       cv = p.gif.active ? p.gif.canvas : engine.renderer.domElement;
     const b = engine.getBounds(),

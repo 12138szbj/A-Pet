@@ -8,6 +8,7 @@ export type Palette = {
 };
 export type HomeData = {
   direct?: boolean;
+  autoTheme?: boolean;
   city: string;
   weather: boolean;
   showWork: boolean;
@@ -51,6 +52,7 @@ export function readHome(): HomeData {
 export function checkHome(input: HomeData): HomeData {
   if (!input) return defaults();
   if (
+    (input.autoTheme !== undefined && typeof input.autoTheme !== "boolean") ||
     (input.direct !== undefined && typeof input.direct !== "boolean") ||
     typeof input.city !== "string" ||
     input.city.length > 60 ||
@@ -95,7 +97,11 @@ export function dayKey(d = new Date()) {
     String(d.getDate()).padStart(2, "0"),
   ].join("-");
 }
-export function theme(profile: Palette) {
+export function localTheme(date = new Date()) {
+  return date.getHours() >= 6 && date.getHours() < 18 ? "light" : "dark";
+}
+export function theme(profile: Palette, automatic = readHome().autoTheme !== false) {
+  if (automatic) profile = { ...profile, theme: localTheme() };
   const root = document.documentElement,
     light = profile.theme === "light";
   root.dataset.theme = profile.theme;
@@ -111,7 +117,13 @@ export function theme(profile: Palette) {
     "--hue": accent,
     "--mist": glow,
     "--light-line": signal,
-    "--accent": "color-mix(in srgb," + accent + " 78%,#251b44)",
+    "--accent": accent,
+    "--accent-hi": "color-mix(in srgb," + accent + " 78%,white)",
+    "--accent-ink":
+      [1, 3, 5].reduce((v, n, i) => v + parseInt(accent.slice(n, n + 2), 16) * [0.299, 0.587, 0.114][i], 0) >
+      165
+        ? "#101824"
+        : "#fff",
     "--glow": light ? "color-mix(in srgb," + accent + " 74%,#170c28)" : glow,
     "--signal": light ? "color-mix(in srgb," + signal + " 52%,#103239)" : signal,
     "--bg-aura": light

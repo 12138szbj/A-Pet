@@ -125,6 +125,7 @@ fn set_passthrough_lock(
 fn open_studio(app: AppHandle) -> Result<(), String> {
     if let Some(studio) = app.get_webview_window("studio") {
         let _ = studio.show();
+        let _ = studio.emit("studio-shown", ());
         let _ = studio.unminimize();
         let _ = studio.set_focus();
     }
@@ -145,6 +146,7 @@ fn quit_app(app: AppHandle) {
 fn show_studio_window(app: &AppHandle) {
     if let Some(studio) = app.get_webview_window("studio") {
         let _ = studio.show();
+        let _ = studio.emit("studio-shown", ());
         let _ = studio.unminimize();
         let _ = studio.set_focus();
     }
@@ -163,7 +165,7 @@ fn already_running() -> bool {
         fn SetForegroundWindow(hwnd: isize) -> i32;
     }
     let name: Vec<u16> = "Local\\A-Pet.Studio.1\0".encode_utf16().collect();
-    let title: Vec<u16> = "A-Pet 1.1 · 伙伴工作台\0".encode_utf16().collect();
+    let title: Vec<u16> = "A-Pet 1.2 · 伙伴工作台\0".encode_utf16().collect();
     unsafe {
         // Keep the mutex alive until the process exits.
         let handle = CreateMutexW(null(), 0, name.as_ptr());
@@ -299,6 +301,9 @@ fn main() {
                 let _ = studio_win.set_focus();
                 let s_clone = studio_win.clone();
                 studio_win.on_window_event(move |event| {
+                    if let WindowEvent::Focused(true) = event {
+                        let _ = s_clone.emit("studio-shown", ());
+                    }
                     if let WindowEvent::CloseRequested { api, .. } = event {
                         api.prevent_close();
                         let _ = s_clone.emit("studio-hidden", ());
@@ -348,7 +353,7 @@ fn main() {
             let last_ign_for_menu = last_ignored.clone();
 
             let mut tray_builder = TrayIconBuilder::with_id("petv2-tray")
-                .tooltip("A-Pet 1.1")
+                .tooltip("A-Pet 1.2")
                 .menu(&tray_menu)
                 .show_menu_on_left_click(false)
                 .on_tray_icon_event(|tray, event| {

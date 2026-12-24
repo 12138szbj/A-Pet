@@ -1,6 +1,6 @@
-import { persona, textFor, tune, tuneParts } from "../shared/lines";
+import { switchLines, persona, textFor, tune, tuneParts } from "../shared/lines";
 import { readPinch } from "../shared/rules";
-import { Portal } from "./portal";
+import { Portal, poster } from "./portal";
 import { Field } from "./field";
 import { palette, theme } from "./today";
 import {
@@ -28,6 +28,7 @@ import { SceneEditor } from "./scene";
 import { clamp, clipEdit, sourceFor, step, triggers, type Cue, type Trigger } from "../shared/actions";
 import { frameIndex, importGif } from "../shared/gif";
 import "./studio.css";
+import "./gallery.css";
 import { Pet3DEngine } from "../shared/petEngine";
 import {
   broadcastConfig,
@@ -179,7 +180,18 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", hushPreview);
 if ("__TAURI_INTERNALS__" in window)
-  void import("@tauri-apps/api/event").then(({ listen }) => listen("studio-hidden", hushPreview));
+  void import("@tauri-apps/api/event").then(({ listen }) => {
+    void listen("studio-hidden", () => {
+      hushPreview();
+      document.body.dataset.suspended = "true";
+    });
+    void listen("studio-shown", () => {
+      if (document.body.dataset.suspended) {
+        delete document.body.dataset.suspended;
+        window.dispatchEvent(new Event("resize"));
+      }
+    });
+  });
 const monitors = new MonitorPanel(() => config, changed);
 function engineSkillLabels() {
   const phases = {
@@ -255,6 +267,22 @@ function dirty() {
   button("discard").classList.toggle("dirty", hasDraft());
   syncPetBtn.textContent = hasDraft() ? "● 同步到桌宠" : "同步到桌宠";
 }
+const quality = document.getElementById("quality") as HTMLSelectElement;
+quality.onchange = () => {
+  config.roster.quality = quality.value as NonNullable<PetRuntimeConfig["roster"]["quality"]>;
+  changed();
+};
+const fruitKey = document.getElementById("fruitKey") as HTMLSelectElement;
+for (const k of ["", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"])
+  fruitKey.add(new Option(k ? "Ctrl + Alt + " + k : "停用", k));
+fruitKey.onchange = () => {
+  config.roster.fruitKey = fruitKey.value;
+  changed();
+};
+button("tryFruit").onclick = () => {
+  if (!actors(applied).length) return notify("请先在首页启动伙伴");
+  localStorage.setItem("apet.throw", String(Date.now()));
+};
 function changed() {
   try {
     history6.record(config);
@@ -270,8 +298,10 @@ function changed() {
 }
 const lineDialog = el("lineDialog") as HTMLDialogElement,
   wordsStyle = el("wordsStyle") as HTMLInputElement;
+const modeSelect = el("lineMode") as HTMLSelectElement;
+const chosenMode = () => (modeSelect.value === "nsfw" ? ("nsfw" as const) : ("sfw" as const));
 const sampleStyle = () => {
-  const tmp = { ...config, lineStyle: wordsStyle.value.trim() },
+  const tmp = { ...config, lineMode: chosenMode(), lineStyle: wordsStyle.value.trim() },
     style = persona(tmp.formId, tmp.lineStyle);
   el("lineMatch").textContent = (style.matched ? "关键词匹配" : "沿用伙伴默认") + " · " + style.name;
   el("lineSample").replaceChildren(
@@ -283,17 +313,16 @@ const sampleStyle = () => {
   );
 };
 button("lineSettings").onclick = () => {
+  modeSelect.value = config.lineMode ?? "sfw";
   wordsStyle.value = config.lineStyle || "";
   sampleStyle();
   lineDialog.showModal();
 };
+modeSelect.onchange = sampleStyle;
 wordsStyle.oninput = sampleStyle;
 button("lineCancel").onclick = () => lineDialog.close();
 button("lineApply").onclick = () => {
-  const previous = config.lineStyle;
-  config.lineStyle = wordsStyle.value.trim();
-  tuneParts(config, previous);
-  for (const [id, s] of Object.entries(config.scenes)) tune(s, id, config);
+  switchLines(config, chosenMode(), wordsStyle.value.trim());
   readPinch(config);
   changed();
   prefs.refresh();
@@ -431,6 +460,21 @@ function resizeViewport() {
 function selectClip(name: string) {
   if (!name || !player.duration(name)) return;
   selected = name;
+  const strip = el("frames12");
+  strip.replaceChildren();
+  const take = player.original(name);
+  if (!engine.getCustomModelLabel() && !/^(motion|gif):/.test(take)) {
+    const url = poster(config, take).replace("/portraits/", "/motion-preview/");
+    for (let i = 0; i < 10; i++) {
+      const frame = document.createElement("span");
+      frame.style.backgroundImage = 'url("' + url + '")';
+      frame.style.backgroundPositionX = (i * 100) / 9 + "%";
+      strip.append(frame);
+    }
+  }
+  viewportShell.classList.remove("arrive");
+  void viewportShell.offsetWidth;
+  viewportShell.classList.add("arrive");
   focusClip = "";
   singlePreview = undefined;
   sceneStart = -1;
@@ -549,6 +593,17 @@ function renderClipList() {
     const time = document.createElement("span");
     time.className = "clip-dur";
     time.textContent = durationOf(getClipEdit(name)).toFixed(2) + "s";
+    const original = player.original(name);
+    if (!engine.getCustomModelLabel() && !/^(motion|gif):/.test(original)) {
+      const picture = new Image();
+      picture.loading = "lazy";
+      picture.decoding = "async";
+      picture.draggable = false;
+      picture.src = poster(config, original);
+      picture.alt = "";
+      picture.onerror = () => picture.remove();
+      b.append(picture);
+    }
     b.append(left, time);
     if (panel === "scene") {
       editor.asset(b, name);
@@ -650,6 +705,8 @@ function selectPanel(target: string) {
   pinchActive = orbitDragging = false;
   engine.getPivot().position.y = 0;
   panel = target;
+  quality.value = config.roster.quality ?? "balanced";
+  fruitKey.value = config.roster.fruitKey ?? "F";
   document.body.dataset.panel = target;
   const graph = panel === "scene",
     dock = graph || panel === "motion" || panel === "model";
@@ -776,6 +833,7 @@ function renderFormAndVariantSwitchers(): void {
       try {
         await engine.applyVariant(v.id);
         config.variantId = v.id;
+        void portal.resample({ ...config });
         renderFormAndVariantSwitchers();
         changed();
       } finally {
@@ -1623,7 +1681,7 @@ let jumpStart = 0,
   lastJump: Cue | undefined;
 
 function loop(now: number) {
-  if (document.body.dataset.surface === "home" || document.hidden) {
+  if (document.body.dataset.surface === "home" || document.hidden || document.body.dataset.suspended) {
     lastTs = now;
     window.setTimeout(() => requestAnimationFrame(loop), 150);
     return;
@@ -1839,13 +1897,51 @@ function leaveEditor() {
   player.gif.hide();
   engine.releaseModel();
   engine.resize(1, 1);
-  portal.show();
+  portal.show(el("lobby").hidden);
 }
 button("partnersOpen").onclick = leaveEditor;
-button("spaceHome").onclick = () => {
+button("spaceHome").onclick = async () => {
+  await portal.reverse();
   field.exit();
   leaveEditor();
 };
+button("toField").onclick = openSpace;
+viewportShell.addEventListener("dblclick", (e) => {
+  if (
+    panel !== "game" &&
+    !(e.target as Element).closest("button,.vp-transport,input,select") &&
+    !engine.hitTestClientPoint(e.clientX, e.clientY)
+  )
+    openSpace();
+});
+window.addEventListener("keydown", (e) => {
+  if (
+    e.defaultPrevented ||
+    document.body.dataset.surface !== "studio" ||
+    e.altKey ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    document.querySelector("dialog[open]") ||
+    (e.target as Element)?.closest?.("input,textarea,select,[contenteditable=true]")
+  )
+    return;
+  if (e.key === "Escape" && !e.repeat) {
+    if (!el("comboInspector").hidden) {
+      editor.hide();
+      return;
+    }
+    openSpace();
+  }
+  if (panel !== "motion") return;
+  if (e.key === "ArrowLeft") button("btnStepPrev").click();
+  if (e.key === "ArrowRight") button("btnStepNext").click();
+  if (e.code === "KeyI" || e.code === "KeyO") {
+    const t = e.code === "KeyI" ? inpInTime : inpOutTime;
+    t.value = player.time.toFixed(3);
+    applyNumericInOut();
+  }
+});
 button("desktopShow").onclick = () => {
   const key = family(config.formId);
   if (!actors(applied).includes(key)) return notify("请先在首页启动这位伙伴");
@@ -1878,7 +1974,7 @@ async function enterEditor(key: string) {
   history6.reset(config);
   editor.restore();
   document.body.dataset.surface = "studio";
-  el("lobby").hidden = true;
+  if (!el("lobby").classList.contains("diving")) el("lobby").hidden = true;
   refreshTheme();
   resizeViewport();
   await loadForm(config.formId, config.variantId, false);
@@ -1929,7 +2025,9 @@ async function boot() {
   history6.reset(config);
   for (const id of ["dark", "light"] as const)
     button(id === "dark" ? "themeDark" : "themeLight").addEventListener("click", () => {
+      portal.data.autoTheme = false;
       palette(portal.data, family(config.formId)).theme = id;
+      refreshTheme();
       portal.persist();
       refreshTheme();
     });

@@ -1,5 +1,5 @@
 import { atmosphere, extract } from "./r19.js";
-import { palette, readHome, saveHome, theme, weather, dayKey, type Palette } from "./today";
+import { localTheme, palette, readHome, saveHome, theme, weather, dayKey, type Palette } from "./today";
 import { family, profileFor, archiveKey, actors } from "../shared/companions";
 import type { PetRuntimeConfig as Profile, PetFormManifest as Form } from "../shared/types";
 import "./portal.css";
@@ -39,6 +39,8 @@ function grooves(canvas: HTMLCanvasElement, index: number, p: Palette) {
 export class Portal {
   data = readHome();
   private index = 0;
+  private slide = 0;
+  private lastPeriod = localTheme();
   private keys: string[];
   private open = false;
   private day = "";
@@ -48,6 +50,7 @@ export class Portal {
     el("firmament"),
     () => this.data.motion,
     () => this.current,
+    () => ({ cards: this.cards, index: this.index, focus: this.open, slide: this.slide }),
   );
   private cards: HTMLElement[] = [];
   private loading = false;
@@ -61,11 +64,29 @@ export class Portal {
     private openField: () => void,
   ) {
     this.keys = [...new Set(forms.map((f) => family(f.id)))];
+    this.keys.sort(
+      (a, b) => (a === "fire" ? -1 : a === "wolf" ? 0 : 1) - (b === "fire" ? -1 : b === "wolf" ? 0 : 1),
+    );
     let openTimer = 0;
+    const checkTheme = () => {
+      if (this.data.autoTheme === false || this.lastPeriod === localTheme()) return;
+      this.lastPeriod = localTheme();
+      theme(palette(this.data, el("lobby").hidden ? family(this.get().formId) : this.key), true);
+      this.drawing();
+      this.lightLabel();
+    };
+    window.setInterval(checkTheme, 1000);
+    window.addEventListener("focus", checkTheme);
+    document.addEventListener("visibilitychange", checkTheme);
+    el("fileCard").ondblclick = (e) => {
+      if (!(e.target as HTMLElement).closest("button,input,label"))
+        void this.enter(this.key, !this.data.direct);
+    };
+
     const choose = (i: number) => {
       clearTimeout(openTimer);
       if (this.loading) return;
-      this.index = (i + this.keys.length) % this.keys.length;
+      this.index = Math.max(0, Math.min(i, this.keys.length - 1));
       this.open = false;
       this.render();
     };
@@ -73,8 +94,20 @@ export class Portal {
       const n = document.createElement("article");
       n.className = "album";
       n.dataset.key = key;
+      const ph = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, tx: 0, ty: 0, tz: 0 };
+      Object.assign(n, { phys: ph });
+      n.onpointermove = (e) => {
+        const r = n.getBoundingClientRect();
+        ph.tx = -18 * ((e.clientY - r.y) / r.height - 0.5);
+        ph.ty = 18 * ((e.clientX - r.x) / r.width - 0.5);
+      };
+      n.onpointerleave = () => {
+        ph.tx = ph.ty = ph.tz = 0;
+      };
+      n.onpointerdown = () => (ph.tz = 1);
+      n.onpointerup = () => (ph.tz = 0);
       n.innerHTML =
-        '<button class="face"><canvas></canvas><img draggable="false"><span class="serial"></span><span class="tracks"></span><strong></strong></button><button class="start"></button>';
+        '<button class="face"><span class="leaf"><canvas></canvas><img draggable="false"><span class="serial"></span><span class="tracks"></span><strong></strong></span></button><button class="start"></button>';
       const b = n.querySelector<HTMLButtonElement>(".face")!;
       b.title = "单击查看配色，双击进入伙伴空间";
       b.onclick = (e) => {
@@ -118,7 +151,10 @@ export class Portal {
       last = performance.now();
       choose(this.index + Math.sign(e.deltaY));
     };
-    let anchor = 0,
+    let velocity = 0,
+      prev = 0,
+      px = 0,
+      anchor = 0,
       tracking = -1,
       drag = false;
     el("lobby").onpointerdown = (e) => {
@@ -129,7 +165,9 @@ export class Portal {
         (e.target as HTMLElement).closest("header,.today,.start,#fileCard")
       )
         return;
-      anchor = e.clientX;
+      prev = performance.now();
+      velocity = 0;
+      px = anchor = e.clientX;
       tracking = e.pointerId;
       drag = false;
     };
@@ -143,35 +181,20 @@ export class Portal {
       }
       drag = true;
       this.drawing.hold(true);
-      const width = this.cards[this.index].offsetWidth;
-      const d = Math.max(-1, Math.min(1, dist / (width * 0.78)));
-      for (const n of this.cards) {
-        const p = Number(n.dataset.place) + d;
-        const lens = 0.18 + 0.82 / (1 + 1.65 * p * p) ** 0.92;
-        n.style.transition = "none";
-        n.style.transform =
-          "translate(calc(-50% + " +
-          p * Math.min(width * 0.95, innerWidth * 0.33) +
-          "px),-50%) rotate(" +
-          p * 4.2 +
-          "deg) scale(" +
-          lens +
-          ")";
-        n.style.zIndex = String(Math.round(10 - 3 * Math.abs(p)));
-      }
+      const now = performance.now();
+      velocity = (px - e.clientX) / Math.max(10, now - prev);
+      prev = now;
+      px = e.clientX;
+      this.slide = -dist / Math.max(150, Math.min(innerWidth * 0.29, innerHeight * 0.54));
     };
     const finishDrag = (e: PointerEvent) => {
       if (tracking !== e.pointerId) return;
       tracking = -1;
       this.drawing.hold(false);
       if (!drag) return;
-      for (const n of this.cards) {
-        n.style.transition = "";
-        n.style.transform = "";
-        n.style.zIndex = "";
-      }
-      if (e.type === "pointerup" && Math.abs(e.clientX - anchor) > 42)
-        choose(this.index + Math.sign(anchor - e.clientX));
+      const d = this.slide + (performance.now() - prev < 80 ? velocity * 0.22 : 0);
+      this.slide = 0;
+      if (e.type === "pointerup") choose(this.index + Math.round(d));
     };
     for (const ev of ["pointerup", "pointercancel"])
       window.addEventListener(ev, (e) => finishDrag(e as PointerEvent));
@@ -196,12 +219,13 @@ export class Portal {
       this.render();
     };
     el("homeLight").onclick = () => {
-      this.current.theme = this.current.theme === "light" ? "dark" : "light";
+      this.data.autoTheme = false;
+      this.current.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
       this.persist();
       this.render();
     };
     el("closeFile").onclick = () => choose(this.index);
-    el("into").onclick = () => void this.enter(this.key);
+    el("navStudio").onclick = () => void this.enter(this.key);
     el("swapFire").onclick = () => {
       this.swap();
       this.render();
@@ -252,6 +276,7 @@ export class Portal {
     };
     const dlg = el("todaySettings") as HTMLDialogElement;
     const settings = () => {
+      input("autoTheme").checked = this.data.autoTheme !== false;
       input("directOpen").checked = !!this.data.direct;
       input("showClock").checked = this.data.clock;
       input("showWeather").checked = this.data.weather;
@@ -279,6 +304,7 @@ export class Portal {
       const day = el("workDate").textContent!;
       this.data.work[day] = input("tasks").value.trim();
       Object.assign(this.data, {
+        autoTheme: input("autoTheme").checked,
         direct: input("directOpen").checked,
         idle: +input("idleSeconds").value,
         city: input("city").value.trim(),
@@ -324,26 +350,29 @@ export class Portal {
     clearTimeout(this.timer);
     this.timer = window.setTimeout(() => (el("homeNote").textContent = ""), 3600);
   }
+  // A quick return must supersede the outgoing animation. Only the owner
+  // of this navigation may finish changing visibility or the aperture.
+  private transitionId = 0;
   async enter(key: string, space = false) {
     if (this.loading) return;
     this.loading = true;
+    const ticket = ++this.transitionId;
     try {
       this.index = this.keys.indexOf(key);
-      if (this.data.motion) {
-        const start = performance.now();
-        el("lobby").classList.add("fold");
-        await new Promise<void>((done) => {
-          const tick = () => {
-            const t = Math.min(1, (performance.now() - start) / 410);
-            this.drawing.portal(t);
-            if (t < 1 && !document.hidden) requestAnimationFrame(tick);
-            else done();
-          };
-          tick();
-        });
-      }
+      const home = el("lobby");
+      const show = !home.hidden;
+      if (show) home.classList.add("diving");
       await this.edit(key);
+      if (ticket !== this.transitionId) return;
       if (space) this.openField();
+      if (show) {
+        home.hidden = false;
+        this.drawing();
+        await this.dive(false);
+        if (ticket !== this.transitionId) return;
+        home.hidden = true;
+        home.classList.remove("diving");
+      }
     } catch (e) {
       this.show();
       this.message(String(e));
@@ -351,9 +380,68 @@ export class Portal {
       this.loading = false;
     }
   }
-  show() {
-    this.drawing.portal(0);
-    el("lobby").classList.remove("fold");
+  private async dive(back: boolean) {
+    const ticket = this.transitionId;
+    const home = el("lobby"),
+      start = performance.now();
+    const draw = (now: number) => {
+      if (ticket !== this.transitionId) return true;
+      const x =
+        this.data.motion && !document.hidden
+          ? Math.max(0, Math.min(1, (now - start) / (back ? 720 : 860)))
+          : 1;
+      const a = x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+      const p = back ? 1 - a : a;
+      this.drawing.portal(p);
+      const k = Math.min(1, Math.max(0, (p - 0.14) / 0.58));
+      home.style.opacity = String(1 - k * k * (3 - 2 * k));
+      return x >= 1;
+    };
+    await new Promise<void>((done) => {
+      const step = (now: number) => (draw(now) ? done() : requestAnimationFrame(step));
+      step(start);
+    });
+  }
+  lightLabel() {
+    el("homeLight").textContent = document.documentElement.dataset.theme === "light" ? "☾" : "☀";
+    el("homeLight").title =
+      this.data.autoTheme === false ? "手动模式，可在首页设置恢复自动" : "跟随本地时间，点击切换到手动";
+  }
+  async resample(cfg: Profile) {
+    const photo = new Image();
+    photo.src = poster(cfg);
+    const key = family(cfg.formId);
+    try {
+      await photo.decode();
+    } catch {
+      return;
+    }
+    if (this.get().formId !== cfg.formId || this.get().variantId !== cfg.variantId) return;
+    const p = palette(this.data, key);
+    p.colors = extract(photo);
+    p.active = 1;
+    this.persist();
+    theme(p);
+  }
+  async reverse() {
+    this.transitionId++;
+    const home = el("lobby");
+    this.open = false;
+    this.index = Math.max(0, this.keys.indexOf(family(this.get().formId)));
+    home.hidden = false;
+    home.classList.add("diving");
+    this.render();
+    this.drawing.portal(1);
+    await this.dive(true);
+    home.classList.remove("diving");
+  }
+  show(back = false) {
+    this.transitionId++;
+    const home = el("lobby");
+    home.classList.toggle("diving", back);
+    this.drawing.portal(back ? 1 : 0);
+    home.style.opacity = back ? "0" : "1";
+    if (back) void this.dive(true).then(() => home.classList.remove("diving"));
     el("lobby").hidden = false;
     document.body.dataset.surface = "home";
     this.open = false;
@@ -426,15 +514,14 @@ export class Portal {
     const p = this.current;
     theme(p);
     this.drawing();
-    el("homeLight").textContent = p.theme === "light" ? "☾" : "☀";
+    this.lightLabel();
+    if (this.open) this.cards[this.index].append(el("fileCard"));
     for (const [i, n] of this.cards.entries()) {
       const f = this.card(i),
         count = this.cards.length;
       let diff = i - this.index;
-      if (diff > count / 2) diff -= count;
-      if (diff < -count / 2) diff += count;
       n.dataset.place = String(diff);
-      n.inert = (diff !== 0 && this.open) || Math.abs(diff) > 1;
+      n.inert = diff !== 0 && this.open;
       if (diff !== 0 || !this.open) continue;
       el("cardTitle").textContent = f.name;
       el("cardMeta").textContent =
@@ -449,7 +536,7 @@ export class Portal {
             text = document.createElement("span");
           pick.type = "color";
           pick.value = hex;
-          const title = ["卡片底色", "工作台主色", "浅色高光", "交互提示"][i];
+          const title = ["曜石暗影", "角色主色", "星尘柔光", "虹彩点缀"][i];
           text.textContent = title + "　" + hex;
           pick.oninput = () => {
             p.colors[i] = pick.value;

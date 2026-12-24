@@ -1,6 +1,6 @@
 [package]
 name = "petv2"
-version = "1.1.0"
+version = "1.2.0"
 description = "PetV2 · GPU 3D Desktop Pet & Optical Spatial Studio"
 authors = ["User"]
 edition = "2021"

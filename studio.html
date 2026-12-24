@@ -3,15 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>A-Pet 1.1 · 伙伴工作台</title>
+    <title>A-Pet 1.2 · 伙伴工作台</title>
   </head>
   <body data-surface="home">
     <section id="lobby" class="landing" aria-label="今日与伙伴">
       <canvas id="firmament" aria-hidden="true"></canvas>
       <header class="hub-tools">
-        <span class="seal"><i>✳</i> A-Pet <small>1.1</small></span>
+        <span class="seal"><i>✳</i> A-Pet <small>1.2</small></span>
+        <nav class="chapters">
+          <b>01 今日与伙伴</b><button id="toSpace">02 空间动作场</button
+          ><button id="navStudio">03 一体工作台</button>
+        </nav>
         <div class="homeTools">
-          <button id="toSpace">空间动作场　↗</button><button id="homeLight" aria-label="切换明暗"></button
+          <button id="homeLight" aria-label="切换明暗"></button
           ><button id="homeSettings" title="首页设置">⚙　首页设置</button>
         </div>
       </header>
@@ -23,6 +27,9 @@
             <small>今日安排　↗</small><span id="nextTask"></span>
           </button>
         </div>
+      </div>
+      <div class="deckLabel">
+        我的伙伴<small>拖动浏览　·　单击展开档案与自动提色　·　双击打开专属空间</small>
       </div>
       <div id="carousel" aria-label="伙伴卡片"></div>
       <div id="fileCard" hidden>
@@ -40,7 +47,7 @@
           ><input id="bgFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
         </div>
         <button id="swapFire" hidden>与旧版另一份火神档案互换</button>
-        <button id="into" class="enter">进入动作工作台　↗</button>
+        <small class="fileHint">●　双击卡片，浏览伙伴动作</small>
       </div>
       <div class="gestureGuide">
         拖动浏览伙伴　·　单击查看档案　·　双击打开<span id="gestureText">动作场</span>　·　轻触背景泛起波纹
@@ -59,6 +66,7 @@
           ><label><input id="showWork" type="checkbox" /> 今日安排</label
           ><label><input id="animate" type="checkbox" /> 背景流动</label>
         </div>
+        <label><input type="checkbox" id="autoTheme" /> 自动明暗 · 06:00 至 18:00 日间，其他时间夜间</label>
         <label><input type="checkbox" id="directOpen" /> 双击伙伴直接打开工作台，跳过空间动作场</label>
         <label>天气城市<input id="city" maxlength="60" placeholder="输入城市名" /></label>
         <p class="hint-text">默认北京。启用后向 Open-Meteo 查询城市及天气，每半小时刷新，无需定位。</p>
@@ -79,14 +87,18 @@
       </nav>
       <nav id="energy"><button>涟漪</button><button>涌动</button></nav>
       <nav id="rhythm"><button>呼吸</button><button>浮动</button></nav>
-      <div id="whisper">单击卡片聚焦　·　双击任意动作进入剪辑　·　滚轮切换</div>
+      <nav id="handoff"><button>共鸣融合</button><button>液态折跃</button><button>轨环编织</button></nav>
+      <div id="guideLines"></div>
+      <div id="whisper">双击任意动作进入一体工作台</div>
+      <button id="moreTiles" title="下一组素材">换一组</button>
       <div id="tiles"></div>
       <button id="orb" title="单击暂停，双击剪辑当前动作">
-        <canvas width="480" height="480" id="orbCanvas"></canvas>
+        <canvas width="480" height="480" id="membrane"></canvas
+        ><canvas width="480" height="480" id="orbCanvas"></canvas>
       </button>
       <div id="fieldCaption"></div>
-      <button id="spaceHome">‹　伙伴首页</button>
-      <button id="backEdit">返回工作台　Esc</button>
+      <button id="spaceHome">01 今日与伙伴</button>
+      <button id="backEdit">03 一体工作台　Esc</button>
     </section>
     <header class="top-bar">
       <div class="brand">
@@ -167,6 +179,7 @@
             <span class="vp-sub" id="vpClipMeta">8.00s · 骨骼动画</span>
           </div>
           <div class="vp-toggles">
+            <button id="toField" class="vp-chip">空间动作场</button>
             <button id="btnGrid" class="vp-chip" aria-pressed="false">透明网格</button>
             <button id="btnSkeleton" class="vp-chip" aria-pressed="false">骨骼透视</button>
 
@@ -198,21 +211,33 @@
       <aside class="right-rail">
         <section class="inspector-card" aria-label="3D 属性检查器">
           <div class="insp-panel" data-panel-body="game" hidden>
-            <h2>捏捏实验室</h2>
-            <p class="hint-text">在左侧直接拖动不同部位。桌面按住 Ctrl 再拖动。右键拖动预览可旋转。</p>
-            <div id="gameRanges"></div>
-            <div class="insp-section-head">
-              <span>分区反馈</span><button class="mini-btn" id="tryFeedback">预览反馈</button>
-            </div>
-            <div id="parts"></div>
-            <div class="param-grid">
-              <label class="wide">抓取气泡 · 同步首段台词<input id="partLine" maxlength="80" /></label>
-              <label>捏住时眼神<select id="partEye"></select></label
-              ><label>松手后动作<select id="partAction"></select></label>
-              <button class="mini-btn wide" id="editPinch">进入「捏捏」情景编辑完整分支</button>
-            </div>
-            <p class="hint-text" id="grabStatus">点到模型时会自动选中对应部位。</p>
-            <button class="mini-btn" id="resetPart">还原此部位</button>
+            <section class="cocoaPanel">
+              <h2>可可果 · 全员追逐</h2>
+              <label>全局快捷键<select id="fruitKey"></select></label>
+              <p class="hint-text">
+                先在首页启动伙伴。按快捷键，按住左键向投掷方向拖动，松手抛出。右键或再按快捷键取消。修改后同步到桌宠。
+              </p>
+              <button id="tryFruit" class="mini-btn">在桌面投掷</button>
+            </section>
+            <section>
+              <h2>捏捏实验室</h2>
+              <p class="hint-text">在舞台直接拖动不同部位。桌面按住 Ctrl 再拖动。右键拖动预览可旋转。</p>
+              <div id="gameRanges"></div>
+              <p class="hint-text" id="grabStatus">点到模型时会自动选中对应部位。</p>
+            </section>
+            <section>
+              <div class="insp-section-head">
+                <span>分区反馈</span><button class="mini-btn" id="tryFeedback">预览反馈</button>
+              </div>
+              <div id="parts"></div>
+              <div class="param-grid">
+                <label class="wide">抓取气泡 · 同步首段台词<input id="partLine" maxlength="80" /></label>
+                <label>捏住时眼神<select id="partEye"></select></label
+                ><label>松手后动作<select id="partAction"></select></label>
+                <button class="mini-btn wide" id="editPinch">进入「捏捏」情景编辑完整分支</button>
+              </div>
+              <button class="mini-btn" id="resetPart">还原此部位</button>
+            </section>
           </div>
           <div class="insp-panel" data-panel-body="monitors" hidden>
             <div class="insp-section-head">
@@ -237,91 +262,105 @@
             </div>
             <p id="physicsStatus" class="hint-text"></p>
             <button class="mini-btn" id="jumpDrop">设置三档落地情景 →</button>
+            <div class="qualityBox">
+              <label
+                >多宠渲染<select id="quality">
+                  <option value="balanced">均衡 · 待机 20 / 活动 30</option>
+                  <option value="economy">省电 · 待机 15 / 活动 24</option>
+                  <option value="smooth">流畅 · 待机 30 / 活动 60</option>
+                </select></label
+              >
+            </div>
             <div id="physicsRanges"></div>
           </div>
           <div class="insp-panel" data-panel-body="render" hidden>
-            <div class="insp-section-head">
-              <span>桌面镜头</span
-              ><label class="switch-inline"><input id="wander" type="checkbox" />自主活动</label>
-            </div>
-            <div class="slider-row">
-              <span>侧转角度</span><input type="range" id="viewAngle" min="0" max="120" step="1" /><em
-                id="angleText"
-              ></em>
-            </div>
-            <div class="seg-row" id="presets">
-              <button data-angle="0">正面</button><button data-angle="27">GIF 斜前</button
-              ><button data-angle="48">斜侧</button><button data-angle="72">侧身</button>
-            </div>
-            <div class="slider-row">
-              <span>桌宠高度</span
-              ><input id="rngPetHeight" type="range" min="80" max="760" step="5" value="260" /><em
-                id="valPetHeight"
-                class="mono"
-                >260px</em
-              >
-            </div>
-            <div id="extraCamera"></div>
-            <p id="sizeHint" class="hint-text"></p>
-            <div class="insp-section-head">
-              <span>形态与配色</span>
-              <small id="currentModelTag">131-恶魔狼</small>
-            </div>
-            <div class="seg-row" id="formSwitcher"></div>
-            <div class="seg-row" id="variantSwitcher"></div>
-            <div class="insp-section-head">
-              <span>动漫描边与光照</span>
-              <label class="switch-inline"
-                ><input id="chkOutline" type="checkbox" checked /><span>描边</span></label
-              >
-            </div>
-            <div class="slider-row">
-              <span>描边粗细</span>
-              <input id="rngOutlineWidth" type="range" min="0.5" max="4.0" step="0.05" value="1.85" />
-              <em id="valOutlineWidth" class="mono">1.85px</em>
-            </div>
-            <div class="swatch-row" id="outlineSwatches">
-              <span class="swatch-label">描边色</span>
-              <button
-                data-color="#281936"
-                class="swatch active"
-                style="--c: #281936"
-                title="深紫黑（推荐）"
-              ></button>
-              <button data-color="#14101c" class="swatch" style="--c: #14101c" title="纯曜石墨"></button>
-              <button data-color="#48245c" class="swatch" style="--c: #48245c" title="暗绛紫"></button>
-              <button data-color="#1d3557" class="swatch" style="--c: #1d3557" title="幽蓝"></button>
-              <input id="colorOutlineCustom" type="color" value="#281936" title="自定义描边色" />
-            </div>
-            <div class="toggle-pair">
-              <label class="check-chip"
-                ><input id="chkCel" type="checkbox" checked /><span>赛璐璐分层光照</span></label
-              >
-              <div class="mini-slider">
-                <span>轮廓光</span>
-                <input id="rngRim" type="range" min="0" max="1.2" step="0.05" value="0.48" />
+            <section>
+              <div class="insp-section-head">
+                <span>桌面镜头</span
+                ><label class="switch-inline"><input id="wander" type="checkbox" />自主活动</label>
               </div>
-            </div>
-
-            <div class="insp-section-head">
-              <span>主光方向 · 0° 正前，负左正右</span
-              ><button class="mini-btn" id="lightReset">恢复主光</button>
-            </div>
-            <div class="slider-row">
-              <span>水平角</span><input id="keyAzimuth" type="range" min="-180" max="180" step="1" /><em
-                id="keyAzimuthVal"
-              ></em>
-            </div>
-            <div class="slider-row">
-              <span>仰角</span><input id="keyElevation" type="range" min="-90" max="90" step="1" /><em
-                id="keyElevationVal"
-              ></em>
-            </div>
-            <div class="insp-section-head">
-              <span>日常眼神 · 熟睡闭眼 / 摔晕蚊香眼</span>
-              <button id="btnEyeAuto" class="mini-btn active">自动眨眼</button>
-            </div>
-            <div class="eye-grid" id="eyeGrid"></div>
+              <div class="slider-row">
+                <span>侧转角度</span><input type="range" id="viewAngle" min="0" max="120" step="1" /><em
+                  id="angleText"
+                ></em>
+              </div>
+              <div class="seg-row" id="presets">
+                <button data-angle="0">正面</button><button data-angle="27">GIF 斜前</button
+                ><button data-angle="48">斜侧</button><button data-angle="72">侧身</button>
+              </div>
+              <div class="slider-row">
+                <span>桌宠高度</span
+                ><input id="rngPetHeight" type="range" min="80" max="760" step="5" value="260" /><em
+                  id="valPetHeight"
+                  class="mono"
+                  >260px</em
+                >
+              </div>
+              <div id="extraCamera"></div>
+              <p id="sizeHint" class="hint-text"></p>
+              <div class="insp-section-head">
+                <span>形态与配色</span>
+                <small id="currentModelTag">131-恶魔狼</small>
+              </div>
+              <div class="seg-row" id="formSwitcher"></div>
+              <div class="seg-row" id="variantSwitcher"></div>
+            </section>
+            <section>
+              <div class="insp-section-head">
+                <span>动漫描边与光照</span>
+                <label class="switch-inline"
+                  ><input id="chkOutline" type="checkbox" checked /><span>描边</span></label
+                >
+              </div>
+              <div class="slider-row">
+                <span>描边粗细</span>
+                <input id="rngOutlineWidth" type="range" min="0.5" max="4.0" step="0.05" value="1.85" />
+                <em id="valOutlineWidth" class="mono">1.85px</em>
+              </div>
+              <div class="swatch-row" id="outlineSwatches">
+                <span class="swatch-label">描边色</span>
+                <button
+                  data-color="#281936"
+                  class="swatch active"
+                  style="--c: #281936"
+                  title="深紫黑（推荐）"
+                ></button>
+                <button data-color="#14101c" class="swatch" style="--c: #14101c" title="纯曜石墨"></button>
+                <button data-color="#48245c" class="swatch" style="--c: #48245c" title="暗绛紫"></button>
+                <button data-color="#1d3557" class="swatch" style="--c: #1d3557" title="幽蓝"></button>
+                <input id="colorOutlineCustom" type="color" value="#281936" title="自定义描边色" />
+              </div>
+              <div class="toggle-pair">
+                <label class="check-chip"
+                  ><input id="chkCel" type="checkbox" checked /><span>赛璐璐分层光照</span></label
+                >
+                <div class="mini-slider">
+                  <span>轮廓光</span>
+                  <input id="rngRim" type="range" min="0" max="1.2" step="0.05" value="0.48" />
+                </div>
+              </div>
+            </section>
+            <section>
+              <div class="insp-section-head">
+                <span>主光方向 · 0° 正前，负左正右</span
+                ><button class="mini-btn" id="lightReset">恢复主光</button>
+              </div>
+              <div class="slider-row">
+                <span>水平角</span><input id="keyAzimuth" type="range" min="-180" max="180" step="1" /><em
+                  id="keyAzimuthVal"
+                ></em>
+              </div>
+              <div class="slider-row">
+                <span>仰角</span><input id="keyElevation" type="range" min="-90" max="90" step="1" /><em
+                  id="keyElevationVal"
+                ></em>
+              </div>
+              <div class="insp-section-head">
+                <span>日常眼神 · 熟睡闭眼 / 摔晕蚊香眼</span>
+                <button id="btnEyeAuto" class="mini-btn active">自动眨眼</button>
+              </div>
+              <div class="eye-grid" id="eyeGrid"></div>
+            </section>
           </div>
 
           <!-- Panel 2: Motion & Slot Binding -->
@@ -493,6 +532,7 @@
       <div class="timeline-track" id="timelineTrack">
         <div class="tl-ruler" id="tlRuler"></div>
         <div class="tl-wave" aria-hidden="true"></div>
+        <div id="frames12" aria-hidden="true"></div>
         <div id="curve">
           <svg id="curvePlot" preserveAspectRatio="none" viewBox="0 0 1000 100">
             <polyline
@@ -615,11 +655,17 @@
     </div>
     <dialog class="editorDialog" id="lineDialog">
       <h2>伙伴台词</h2>
+      <label
+        >当前伙伴的台词库<select id="lineMode">
+          <option value="sfw">SFW · 日常工作</option>
+          <option value="nsfw">NSFW · 私下亲昵</option>
+        </select></label
+      >
       <label>性格关键词<input id="wordsStyle" maxlength="80" placeholder="傲娇、爽朗、沉稳、亲密……" /></label>
       <p id="lineMatch" class="hint-text"></p>
       <div id="lineSample"></div>
       <p class="hint-text">
-        离线匹配三套原创台词。只更新当前伙伴的自动台词，手写台词、外语、静默和连线保留。应用后同步到桌宠。
+        两套中文台词分开保存。已有手写台词保留在原库，外语和静默共用。工作前请检查自订内容。应用后同步到桌宠，昼夜切换不改变台词库。
       </p>
       <div class="scene-row">
         <button class="mini-btn" id="lineCancel">取消</button

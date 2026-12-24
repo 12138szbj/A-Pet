@@ -154,7 +154,7 @@ export class Events {
     private cfg: () => PetRuntimeConfig,
     private run: (id: string) => void,
   ) {}
-  reset(register = true) {
+  reset(register = true, fruitKey = "F") {
     this.times.clear();
     this.taps = [];
     const keys: { id: string; key: number; mask: number }[] = [];
@@ -174,6 +174,7 @@ export class Events {
             (g.mods.includes("Shift") ? 4 : 0),
         });
     }
+    if (/^[A-Z]$/.test(fruitKey)) keys.unshift({ id: "@cocoa", mask: 3, key: fruitKey.charCodeAt(0) });
     if (register && isTauriEnv())
       void import("@tauri-apps/api/core")
         .then(({ invoke }) => invoke("configure_triggers", { keys, blank }))

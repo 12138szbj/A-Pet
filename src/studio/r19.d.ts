@@ -4,6 +4,7 @@ export function atmosphere(
   cv: HTMLElement,
   enabled: () => boolean,
   theme: () => Palette,
+  state: () => { cards: HTMLElement[]; index: number; focus: boolean; slide: number },
 ): { (): void; hold(v: boolean): void; portal(v: number): void };
 export function fieldStep(
   t: number,

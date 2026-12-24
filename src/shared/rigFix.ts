@@ -17,7 +17,12 @@ export function resolveRig(clips: THREE.AnimationClip[], id: string) {
     const delta = /^Pos_Look(Down|Up|Left|Right|Base_Add)$/.test(clip.name);
     const cinema = /^(Suits105_|JQ11_)/.test(clip.name);
     const hips = clip.tracks.find((t) => t.name === "Bip001.position");
-    const offset = hips?.values[2] ?? 0;
+    // Flight attacks, ground combat and cutscenes place the same hips on
+    // different world planes. The desktop owns travel. Remove endpoint
+    // displacement, then bound the local sway rather than clamping world Z.
+    const span = hips?.times.at(-1) || 1;
+    const firstHip = hips?.values.slice(0, 3),
+      lastHip = hips?.values.slice(-3);
     for (const track of clip.tracks) {
       const a = track.values,
         b = pose.get(track.name);
@@ -57,17 +62,22 @@ export function resolveRig(clips: THREE.AnimationClip[], id: string) {
       if (track.name === "Bip001.position") {
         const y0 = pose.get(track.name)?.[1] ?? 1;
         for (let i = 0; i < a.length; i += 3) {
-          if (cinema) {
+          if (dragon) {
+            const f = hips!.times[i / 3] / span;
+            const anchor = (k: number) =>
+              (firstHip![k] + (delta ? (b?.[k] ?? 0) : 0)) * (1 - f) +
+              (lastHip![k] + (delta ? (b?.[k] ?? 0) : 0)) * f;
+            const dx = a[i] - anchor(0),
+              dz = a[i + 2] - anchor(2);
+            a[i] = 0.048 * Math.tanh(dx / 0.16);
+            a[i + 2] = 0.06 * Math.tanh(dz / 0.21);
+            if (cinema) a[i + 1] = y0 + 0.25 * Math.tanh((a[i + 1] - y0) / 0.75);
+            else if (a[i + 1] > 1.12) a[i + 1] = 1.12 + 0.34 * Math.tanh((a[i + 1] - 1.12) / 0.68);
+          } else if (cinema) {
             // Cinematics are recorded in set coordinates, sometimes below -10m.
             a[i] = 0.13 * Math.tanh(a[i] / 0.6);
             a[i + 1] = y0 + 0.28 * Math.tanh((a[i + 1] - y0) / 0.75);
             a[i + 2] = 0.18 * Math.tanh(a[i + 2] / 0.6);
-          } else if (dragon) {
-            // Common/Combat and World use different resting Z planes.
-            const z = a[i + 2] + (delta || Math.abs(offset + 0.556) < 0.035 ? 0.556 : 0);
-            a[i] = 0.36 * Math.tanh(a[i] / 0.36);
-            a[i + 2] = 0.39 * Math.tanh(z / 0.39);
-            if (a[i + 1] > 1.12) a[i + 1] = 1.12 + 0.34 * Math.tanh((a[i + 1] - 1.12) / 0.68);
           } else if (clip.name === "World_Born") {
             a[i + 2] = 0.38 * Math.tanh(a[i + 2] / 0.38);
             a[i + 1] = y0 + 0.55 * Math.tanh((a[i + 1] - y0) / 0.55);

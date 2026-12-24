@@ -156,6 +156,7 @@ export type Gesture = {
 };
 export type Rounds = { kind: "seconds" | "cycles"; min: number; max: number };
 export interface SceneStep {
+  wording?: Partial<Record<"sfw" | "nsfw", string>>;
   suggestion?: { key: string; text: string };
   fade?: number;
   newJump?: boolean;
@@ -267,9 +268,16 @@ export const soundDefaults = {
   overrides: {} as Record<string, string>,
 };
 export interface PetRuntimeConfig {
-  roster: { running?: string[]; visible: string[]; profiles: Record<string, PetRuntimeConfig> };
+  roster: {
+    fruitKey?: string;
+    quality?: "balanced" | "economy" | "smooth";
+    running?: string[];
+    visible: string[];
+    profiles: Record<string, PetRuntimeConfig>;
+  };
   nickname: string;
   lineStyle?: string;
+  lineMode?: "sfw" | "nsfw";
   dialogueVersion?: number;
   care: { min: number; max: number };
   sound: typeof soundDefaults;

@@ -1,3 +1,5 @@
+import { createFetch, type Runner } from "./cocoa";
+import { textFor } from "../shared/lines";
 import { actors, personal, family, profileFor } from "../shared/companions";
 import { PetSounds } from "../shared/sound";
 import { dropTier, modifiers, response } from "../shared/behavior";
@@ -26,6 +28,8 @@ import { clamp, cueFor, plan, sceneFor, step, type Trigger, type Cue } from "../
 import { Player } from "../shared/player";
 
 type Mode =
+  | "fetch"
+  | "prize"
   | "entry"
   | "leave"
   | Trigger
@@ -39,6 +43,8 @@ type Mode =
   | "happy"
   | "shock";
 type Actor = {
+  runner: Runner;
+  rebind: () => void;
   arrival: number;
   key: string;
   dispose: () => void;
@@ -52,7 +58,36 @@ const controllers: Actor[] = [];
 let master = loadSavedConfig(),
   ignored = true,
   lastHitCheck = 0;
+let lock = false;
+const cocoa = createFetch(
+  () => controllers.map((a) => a.runner),
+  (aim) => {
+    ignored = !aim;
+    if (isTauriEnv()) void tauriSetPassthrough(!aim);
+  },
+  () => profileFor(master, actors(master)[0])?.physics.gravity ?? 1700,
+);
+function toss() {
+  if (!lock) cocoa.toggle();
+}
+window.addEventListener("keydown", (e) => {
+  if (
+    !isTauriEnv() &&
+    e.altKey &&
+    e.ctrlKey &&
+    !e.shiftKey &&
+    !e.repeat &&
+    e.code === "Key" + (master.roster.fruitKey ?? "F")
+  ) {
+    e.preventDefault();
+    toss();
+  }
+});
+window.addEventListener("storage", (e) => {
+  if (e.key === "apet.throw" && Math.abs(Date.now() - Number(e.newValue)) < 2000) toss();
+});
 function dispatch(cursor: { x: number; y: number } | null, force: boolean) {
+  if (cocoa.aiming || lock) return;
   const native = isTauriEnv(),
     multi = controllers.length > 1;
   if (!native && !multi) return;
@@ -116,6 +151,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     unit = 260;
   let exitDebt = false,
     wakeRequested = false;
+  let chase: { x: number; y: number; screen: typeof active; arrived: boolean } | undefined;
   let queued: Trigger | null = null;
   let flight: { start: number; dx: number; prev: number } | null = null;
   const shadow = document.createElement("div");
@@ -149,6 +185,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     (id) => {
       if (
         !busy &&
+        !chase &&
         pointer === null &&
         radialEl.hidden &&
         !quitting &&
@@ -292,7 +329,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     if (rightBound <= leftBound) {
       leftBound = rightBound = active.left + active.width / 2;
     }
-    if (!approach) {
+    if (!approach && !chase) {
       if (mode !== "entry" && mode !== "leave") x = clamp(x, leftBound, rightBound);
       y = clamp(y, Math.min(active.floor, active.top + top + pad), active.floor);
     }
@@ -398,6 +435,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     start("sleep", [end]);
   }
   function requestExit() {
+    cocoa.cancel();
     if (quitting) return;
     quitting = true;
     queued = null;
@@ -433,7 +471,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     else if (slot !== "sleepEnd") sleepExit();
   }
   function trigger(id: Trigger) {
-    if (quitting || mode === "entry" || mode === "drag" || mode === "fall") return;
+    if (chase || quitting || mode === "entry" || mode === "drag" || mode === "fall") return;
     if (mode === "sleep") {
       wake(id === "sleep" ? null : id);
       return;
@@ -634,7 +672,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     if (modulesChanged || changeForm) await engine.installMotions(next.modules);
     if (JSON.stringify(config.care) !== JSON.stringify(next.care)) scheduleCare(next);
     config = next;
-    events.reset(primary);
+    events.reset(primary, master.roster.fruitKey);
     sounds.begin();
     form = manifest.forms.find((f) => f.id === config.formId) ?? manifest.forms[0];
     engine.applyStyle(config);
@@ -677,7 +715,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
   }
 
   function hit(cx: number, cy: number) {
-    if (quitting || !ready) return false;
+    if (quitting || chase || !ready) return false;
     if (player.gif.active) return player.gif.hit(cx, cy);
     const box = engine.getBounds();
     if (cx < x + box.left || cx > x + box.right || cy < y - box.top || cy > y - box.bottom) return false;
@@ -982,6 +1020,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     closeRadial();
   });
   onWindow("keydown", (e) => {
+    if (chase || cocoa.aiming || e.defaultPrevented) return;
     if (primary && !e.repeat && !e.isComposing) {
       const name = response(config, "key", modifiers(e), "any", e.code);
       if (name && config.scenes[name]?.gesture?.global && isTauriEnv()) return;
@@ -1003,7 +1042,32 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
 
   function tick(now: number) {
     if (life.signal.aborted) return;
-    if (controllers.length > 1 && now - lastFrame < 30 && !exited && pointer === null) {
+    // Static companions use 20 Hz. Keep motion, grabs and throws responsive.
+    const passive = mode === "idle" || mode === "sleep";
+    const multi = controllers.length > 1;
+    const power = master.roster.quality;
+    const interval = !multi
+      ? 0
+      : power === "economy"
+        ? passive
+          ? 65
+          : 40
+        : power === "smooth"
+          ? passive
+            ? 31
+            : 15
+          : passive
+            ? 48
+            : 30;
+    const dpr = Math.min(
+      devicePixelRatio || 1,
+      !multi || power === "smooth" ? 1.35 : power === "economy" ? 0.85 : 1,
+    );
+    if (engine.renderer.getPixelRatio() !== dpr) {
+      engine.renderer.setPixelRatio(dpr);
+      engine.resize(width, height);
+    }
+    if (now - lastFrame < interval && !exited && pointer === null) {
       requestAnimationFrame(tick);
       return;
     }
@@ -1015,7 +1079,23 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
         carry(false);
         lastStroke = 0;
       }
-      if (mode === "entry" || mode === "leave") {
+      if (chase) {
+        const dx = chase.x - x,
+          dy = chase.y - y;
+        const dist = Math.hypot(dx, dy),
+          pace = Math.max(90, config.physics.run) * dt;
+        if (dist > 0) {
+          x += dx * Math.min(1, pace / dist);
+          y += dy * Math.min(1, pace / dist);
+        }
+        if (!chase.arrived && dist <= pace + 0.1) {
+          chase.arrived = true;
+          const c = cueFor(step("Idle"), config, form, player.duration);
+          c.seconds = Infinity;
+          c.edit.loop = true;
+          start("fetch", [c]);
+        }
+      } else if (mode === "entry" || mode === "leave") {
         if (!player.loading && radialEl.hidden)
           x +=
             dt *
@@ -1063,7 +1143,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
 
         x = approach.x + approach.dx * t;
         y = approach.y + approach.dy * t;
-      } else if (!atCursor && mode !== "drag" && mode !== "fall" && !flight && y < active.floor)
+      } else if (!chase && !atCursor && mode !== "drag" && mode !== "fall" && !flight && y < active.floor)
         y = Math.min(active.floor, y + dt * 760);
       actorEl.dataset.x = String(x);
       actorEl.dataset.elapsed = String(player.elapsed);
@@ -1184,10 +1264,16 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
       });
       await listen<string>("scene-hotkey", (e) => {
         if (!primary) return;
-        if (config.scenes[e.payload]?.gesture?.global) custom(e.payload);
+        if (e.payload === "@cocoa") {
+          toss();
+          return;
+        }
+        if (!chase && config.scenes[e.payload]?.gesture?.global) custom(e.payload);
       });
       await listen<string>("scene-warning", (e) => primary && showSpeech(e.payload));
       await listen<boolean>("pet-passthrough-lock", (ev) => {
+        lock = ev.payload;
+        if (lock) cocoa.cancel();
         if (ev.payload) {
           release();
           closeRadial();
@@ -1222,7 +1308,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     }
     if (life.signal.aborted) return;
     ready = true;
-    events.reset(primary);
+    events.reset(primary, master.roster.fruitKey);
     scheduleCare();
     const care = window.setInterval(careTick, 1000);
     cleanups.push(() => clearInterval(care));
@@ -1238,6 +1324,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
   onWindow("storage", (evt) => {
     if (
       !ready ||
+      chase ||
       evt.key !== "apet.demo" ||
       !evt.newValue ||
       busy ||
@@ -1263,7 +1350,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
       else el.removeAttribute("id");
     }
     shadow.id = flag ? "jumpShadow" : "";
-    if (ready) events.reset(flag);
+    if (ready) events.reset(flag, master.roster.fruitKey);
   };
   const dispose = () => {
     life.abort();
@@ -1283,6 +1370,54 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
   };
   return {
     arrival,
+    rebind: () => {
+      if (ready && primary) events.reset(true, master.roster.fruitKey);
+    },
+    runner: {
+      ready: () => ready && !quitting && !busy && pointer === null && radialEl.hidden && mode !== "pinch",
+      screens: () => physicalScreens,
+      spot: () => ({ x, y, size: unit, speed: Math.max(90, config.physics.run), arrived: !!chase?.arrived }),
+      start: (point, screen) => {
+        interrupt();
+        exitDebt = false;
+        vx = vy = 0;
+        const own = physicalScreens.find((m) => m.id === screen.id) ?? screen;
+        const margin = Math.min(own.width * 0.45, unit * 0.99 + config.physics.margin + 10);
+        const dest = clamp(point.x, own.left + margin, own.right - margin);
+        player.heading.dir = dest >= x ? 1 : -1;
+        chase = { x: dest, y: own.floor, screen: own, arrived: false };
+        delete actorEl.dataset.prize;
+        const c = cueFor(step("@run", 0, "", "run"), config, form, player.duration);
+        c.seconds = Infinity;
+        c.edit.loop = true;
+        c.angle = Math.max(48, config.viewAngle);
+        start("fetch", [c]);
+      },
+      end: (won) => {
+        if (!chase) return;
+        active = !chase.arrived || won === undefined ? choose(physicalScreens, "auto", x, y) : chase.screen;
+        actorEl.dataset.display = active.id;
+        actorEl.dataset.floor = String(active.floor);
+        chase = undefined;
+        const lastHeight = y;
+        resize();
+        y = Math.min(lastHeight, active.floor);
+        if (won === undefined) {
+          finish();
+          return;
+        }
+        actorEl.dataset.prize = won ? "won" : "miss";
+        const key = won ? "Happy" : "Sad";
+        const c = cueFor(
+          step(player.duration(key) > 0 ? key : won ? "@happy" : "@sad"),
+          config,
+          form,
+          player.duration,
+        );
+        c.line = textFor(config, won ? "fruitWin" : "fruitMiss");
+        start("prize", [c]);
+      },
+    },
     key: family(initial.formId),
     canvas: canvasEl,
     hit,
@@ -1297,6 +1432,8 @@ let sharedPack: Promise<PetManifest> | undefined;
 const template = document.getElementById("petRoot")!;
 template.remove();
 function reconcile(next: PetRuntimeConfig) {
+  const rekey = master.roster.fruitKey !== next.roster.fruitKey;
+  cocoa.cancel();
   master = next;
   const lineup = actors(next).filter((k) => profileFor(next, k));
   for (const a of [...controllers])
@@ -1309,6 +1446,7 @@ function reconcile(next: PetRuntimeConfig) {
       actor = controllers.find((a) => a.key === key);
     if (actor) {
       actor.lead(slot === 0);
+      if (rekey) actor.rebind();
       void actor.update(profile);
       continue;
     }
