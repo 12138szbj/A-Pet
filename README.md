@@ -2,7 +2,7 @@
 
 Windows x64 上的 3D 桌面伙伴和动作编辑器。选一位伙伴陪你工作，也可以让恶魔狼、火神和冥古龙同时出现在桌面。每位伙伴都有自己的配色、情景、剪辑、声音和物理设置。
 
-**[下载 Windows x64 运行版](https://github.com/12138szbj/A-Pet/raw/refs/heads/main/A-Pet-1.0-Windows-x64.exe)**　·　[核对 SHA-256](SHA256SUMS)　·　[动作与声音清单](public/packs/demon-wolf/recordings.json)
+**[下载 Windows x64 运行版](https://github.com/12138szbj/A-Pet/releases/download/v1.0/A-Pet-1.0-Windows-x64.exe)**　·　[1.0 发行页](https://github.com/12138szbj/A-Pet/releases/tag/v1.0)　·　[核对 SHA-256](https://github.com/12138szbj/A-Pet/releases/download/v1.0/SHA256SUMS)　·　[动作与声音清单](public/packs/demon-wolf/recordings.json)
 
 ![伙伴首页](docs/home.png)
 
