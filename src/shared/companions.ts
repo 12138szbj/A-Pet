@@ -27,7 +27,7 @@ export function normalizeRoster(c: Profile) {
     if (dest === "fire" && (active === dest || normalized[dest])) {
       if (normalized[archiveKey]) throw Error("火神档案重复");
       normalized[archiveKey] = p;
-    } else normalized[dest] = p;
+    } else normalized[dest] = prepareConfig(p);
     Reflect.deleteProperty(p, "sparkles");
   }
   r.profiles = normalized;
@@ -61,7 +61,9 @@ export function join(current: Profile, form: Form, inherit: boolean) {
   const key = family(form.id),
     profiles = current.roster.profiles;
   if (key === family(current.formId) || profiles[key]) return;
-  const c = inherit ? personal(current) : prepareConfig(structuredClone(DEFAULT_RUNTIME_CONFIG), true);
+  const c = inherit
+    ? personal(current)
+    : prepareConfig({ ...structuredClone(DEFAULT_RUNTIME_CONFIG), formId: form.id }, true);
   c.formId = form.id;
   c.variantId = form.variants[0].id;
   c.nickname = "";

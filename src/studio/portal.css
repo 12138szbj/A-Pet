@@ -580,3 +580,181 @@ body[data-surface="studio"] .top-bar {
   overflow: hidden;
   white-space: nowrap;
 }
+
+.homeTools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.homeTools button,
+#colorFromPet,
+#actionField nav button {
+  border: 1px solid #aaa3d433;
+  border-radius: 22px;
+  padding: 7px 14px;
+  background: #171329aa;
+  color: #edeaff;
+}
+.gestureGuide {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #afa9cb;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+}
+#lobby {
+  touch-action: none;
+  user-select: none;
+}
+#lobby.fold :is(#carousel, .today, #fileCard, .gestureGuide) {
+  opacity: 0;
+  transition: opacity 0.32s;
+  pointer-events: none;
+}
+#lobby.fold .album {
+  transform: translate(-50%, -50%) scale(0.22);
+  transition: transform 0.4s;
+}
+#lobby.expanded .gestureGuide {
+  display: none;
+}
+#fileCard {
+  justify-content: safe center;
+  gap: 1.18vh;
+}
+#palette label.chosen {
+  outline: 1px solid var(--light-line);
+}
+#palette label {
+  cursor: pointer;
+}
+html[data-theme="light"] #lobby {
+  background: #f9f7f3;
+  color: #2e273f;
+}
+html[data-theme="light"] #lobby :is(.today button, .seal, .gestureGuide, .today small) {
+  color: #393055;
+}
+html[data-theme="light"] #fileCard {
+  color: white;
+}
+#actionField nav {
+  position: absolute;
+  bottom: 18px;
+  z-index: 1300;
+  display: flex;
+  gap: 3px;
+  transition: opacity 0.44s;
+}
+#actionField nav button {
+  padding: 6px 13px;
+}
+#actionField nav button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+#actionField #layouts {
+  left: 50%;
+  translate: -50% 0;
+}
+#energy {
+  left: 18px;
+}
+#rhythm {
+  right: 18px;
+}
+#actionField .satellite {
+  width: 140px;
+  transition: border-color 0.25s;
+  overflow: hidden;
+  transform-origin: center;
+}
+#actionField .satellite:hover {
+  border-color: var(--light-line);
+  box-shadow: 0 2px 32px #aca3ff44;
+}
+#orb,
+#fieldCaption,
+#backEdit {
+  z-index: 1100;
+}
+#backEdit,
+#fieldCaption {
+  transition: opacity 0.44s;
+}
+#actionField.quiet :is(nav, #backEdit, #fieldCaption) {
+  opacity: 0;
+}
+#actionField.paused #orb:before,
+#actionField.paused .strip,
+#actionField.steady #orb:before {
+  animation-play-state: paused;
+}
+#actionField .transfer {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1150;
+  width: 140px;
+  height: 140px;
+  overflow: hidden;
+  border-radius: 30%;
+}
+.transfer img {
+  width: 100%;
+}
+.strip {
+  display: block;
+  width: 89%;
+  height: 89%;
+  margin: auto;
+  background-size: 1000% 100%;
+  background-repeat: no-repeat;
+  animation: strip steps(10, end) infinite;
+  animation-delay: var(--delay);
+}
+@keyframes strip {
+  to {
+    background-position: 111.111111% 0;
+  }
+}
+
+#whisper {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  translate: -50% 0;
+  color: #ece4ff;
+  pointer-events: none;
+  font: 12px var(--font-ui);
+  opacity: 0;
+  transition: opacity 0.65s;
+  z-index: 1150;
+  text-shadow: 0 0 12px #161226;
+}
+#spaceHome {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 1150;
+}
+#actionField.quiet #whisper {
+  opacity: 0.86;
+}
+#actionField.quiet #spaceHome {
+  opacity: 0;
+}
+#backEdit,
+#spaceHome {
+  font-size: 12px;
+}
+#actionField .satellite {
+  font-size: 12px;
+}
+#actionField.paused #fieldCaption:before {
+  content: "已暂停 · ";
+}

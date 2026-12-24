@@ -3,14 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>A-Pet 1.0 · 伙伴工作台</title>
+    <title>A-Pet 1.1 · 伙伴工作台</title>
   </head>
   <body data-surface="home">
     <section id="lobby" class="landing" aria-label="今日与伙伴">
       <canvas id="firmament" aria-hidden="true"></canvas>
       <header class="hub-tools">
-        <span class="seal"><i>✳</i> A-Pet <small>1.0</small></span
-        ><button id="homeSettings" title="首页设置">⚙　首页设置</button>
+        <span class="seal"><i>✳</i> A-Pet <small>1.1</small></span>
+        <div class="homeTools">
+          <button id="toSpace">空间动作场　↗</button><button id="homeLight" aria-label="切换明暗"></button
+          ><button id="homeSettings" title="首页设置">⚙　首页设置</button>
+        </div>
       </header>
       <div class="today">
         <div id="timeBox"><small id="calendar"></small><strong id="now"></strong></div>
@@ -29,6 +32,7 @@
         <h1 id="cardTitle"></h1>
         <p id="cardMeta"></p>
         <label class="nickname">昵称<input id="nickname" maxlength="20" placeholder="使用角色名" /></label>
+        <div class="fileTop">档案配色 · 单击应用，双击编辑<button id="colorFromPet">自动提色</button></div>
         <div id="palette"></div>
         <div class="fileActions">
           <button id="cover">更换背景</button><button id="clearCover">移除背景</button
@@ -37,6 +41,9 @@
         </div>
         <button id="swapFire" hidden>与旧版另一份火神档案互换</button>
         <button id="into" class="enter">进入动作工作台　↗</button>
+      </div>
+      <div class="gestureGuide">
+        拖动浏览伙伴　·　单击查看档案　·　双击打开<span id="gestureText">动作场</span>　·　轻触背景泛起波纹
       </div>
       <div id="homeNote" role="status"></div>
     </section>
@@ -52,6 +59,7 @@
           ><label><input id="showWork" type="checkbox" /> 今日安排</label
           ><label><input id="animate" type="checkbox" /> 背景流动</label>
         </div>
+        <label><input type="checkbox" id="directOpen" /> 双击伙伴直接打开工作台，跳过空间动作场</label>
         <label>天气城市<input id="city" maxlength="60" placeholder="输入城市名" /></label>
         <p class="hint-text">默认北京。启用后向 Open-Meteo 查询城市及天气，每半小时刷新，无需定位。</p>
         <label
@@ -66,18 +74,26 @@
       </form>
     </dialog>
     <section id="actionField" class="landing" hidden aria-label="空间动作场">
+      <nav id="layouts" aria-label="动作场排列">
+        <button>聚合</button><button>卷带</button><button>矩阵</button>
+      </nav>
+      <nav id="energy"><button>涟漪</button><button>涌动</button></nav>
+      <nav id="rhythm"><button>呼吸</button><button>浮动</button></nav>
+      <div id="whisper">单击卡片聚焦　·　双击任意动作进入剪辑　·　滚轮切换</div>
       <div id="tiles"></div>
-      <button id="orb" title="双击剪辑当前动作">
+      <button id="orb" title="单击暂停，双击剪辑当前动作">
         <canvas width="480" height="480" id="orbCanvas"></canvas>
       </button>
       <div id="fieldCaption"></div>
+      <button id="spaceHome">‹　伙伴首页</button>
       <button id="backEdit">返回工作台　Esc</button>
     </section>
     <header class="top-bar">
       <div class="brand">
         <span class="mark" aria-hidden="true">✳</span>
         <b>A-Pet</b><button id="partnersOpen" class="mini-btn" title="返回伙伴首页">首页</button>
-        <button id="projectOpen" class="mini-btn">方案</button
+        <button id="lineSettings" class="mini-btn">台词</button
+        ><button id="projectOpen" class="mini-btn">方案</button
         ><button id="keysOpen" class="mini-btn" title="编辑工作室快捷键">快捷键</button
         ><button id="soundOpen" class="mini-btn" title="配置角色叫声和动作效果音">声音</button>
       </div>
@@ -521,6 +537,7 @@
       </div>
       <div class="param-grid" id="speechParams" hidden>
         <label class="wide">台词内容 · 留空为静默<input id="words" maxlength="160" /></label
+        ><button id="suggest" class="mini-btn wide">按动作配词</button
         ><label>文字语言<select id="language"></select></label
         ><small id="speechNote" class="wide">每次独立抽一条。请用目标语言填写内容。</small>
       </div>
@@ -596,6 +613,19 @@
         <button class="mini-btn wide" id="appendLine">＋ 接出台词卡</button>
       </div>
     </div>
+    <dialog class="editorDialog" id="lineDialog">
+      <h2>伙伴台词</h2>
+      <label>性格关键词<input id="wordsStyle" maxlength="80" placeholder="傲娇、爽朗、沉稳、亲密……" /></label>
+      <p id="lineMatch" class="hint-text"></p>
+      <div id="lineSample"></div>
+      <p class="hint-text">
+        离线匹配三套原创台词。只更新当前伙伴的自动台词，手写台词、外语、静默和连线保留。应用后同步到桌宠。
+      </p>
+      <div class="scene-row">
+        <button class="mini-btn" id="lineCancel">取消</button
+        ><button class="accent-btn" id="lineApply">应用到当前伙伴</button>
+      </div>
+    </dialog>
     <dialog class="editorDialog" id="dropDialog">
       <h2>按脚底离地高度触发</h2>
       <p class="hint-text">松开或向上抛起后，取最高点到当前屏幕脚底线的距离。单位为桌面逻辑像素。</p>

@@ -163,7 +163,7 @@ fn already_running() -> bool {
         fn SetForegroundWindow(hwnd: isize) -> i32;
     }
     let name: Vec<u16> = "Local\\A-Pet.Studio.1\0".encode_utf16().collect();
-    let title: Vec<u16> = "A-Pet 1.0 · 伙伴工作台\0".encode_utf16().collect();
+    let title: Vec<u16> = "A-Pet 1.1 · 伙伴工作台\0".encode_utf16().collect();
     unsafe {
         // Keep the mutex alive until the process exits.
         let handle = CreateMutexW(null(), 0, name.as_ptr());
@@ -301,6 +301,7 @@ fn main() {
                 studio_win.on_window_event(move |event| {
                     if let WindowEvent::CloseRequested { api, .. } = event {
                         api.prevent_close();
+                        let _ = s_clone.emit("studio-hidden", ());
                         let _ = s_clone.hide();
                     }
                 });
@@ -347,7 +348,7 @@ fn main() {
             let last_ign_for_menu = last_ignored.clone();
 
             let mut tray_builder = TrayIconBuilder::with_id("petv2-tray")
-                .tooltip("A-Pet 1.0")
+                .tooltip("A-Pet 1.1")
                 .menu(&tray_menu)
                 .show_menu_on_left_click(false)
                 .on_tray_icon_event(|tray, event| {

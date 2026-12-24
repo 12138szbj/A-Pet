@@ -1,9 +1,10 @@
+import { keyOf, setAuto } from "../shared/lines";
 import { propose, readPinch } from "../shared/rules";
 import { cycleRange, sequence, referenceProblem, call, waitFor, pinchPreset } from "../shared/actions";
 import { durationOf } from "../shared/tempo";
 import { GateMemory, outputs, siblings, lanes } from "../shared/graph";
 import { describe, languages, kin } from "../shared/behavior";
-import { regions, type Gesture } from "../shared/types";
+import { regions, areasFor, type Gesture } from "../shared/types";
 import { board, layout } from "./board";
 import { connect, graph, next, problem, removeNode, route } from "../shared/graph";
 import {
@@ -320,12 +321,23 @@ export class SceneEditor {
     const storeVoice = () => {
       const s = this.draft.steps[this.index];
       if (!s?.voice) return;
+      delete s.suggestion;
       s.line = field("words").value;
       s.voice = { lang: select("language").value };
       readPinch(this.config);
       if (!this.config.links[this.id] && this.id in triggers) this.draft.enabled = true;
       this.changed();
       this.renderGraph();
+    };
+    btn("suggest").onclick = () => {
+      const scene = this.draft,
+        owner = scene.graph?.edges.find((e) => e.to === this.index)?.from;
+      if (owner === undefined || owner < 0) return this.notify("先把台词连到动作，再按动作配词");
+      const n = scene.steps[this.index];
+      n.voice = { lang: "zh-CN" };
+      setAuto(this.config, n, keyOf(scene, this.id, owner));
+      readPinch(this.config);
+      this.commit();
     };
     field("words").oninput = storeVoice;
     select("language").onchange = storeVoice;
@@ -475,7 +487,7 @@ export class SceneEditor {
     return this.player.config();
   }
   get draft(): PetScene {
-    return (this.config.scenes[this.id] ??= example(this.id as Trigger));
+    return (this.config.scenes[this.id] ??= example(this.id as Trigger, this.config));
   }
   get names(): Record<string, string> {
     return {
@@ -559,6 +571,11 @@ export class SceneEditor {
       if (cfg.links[this.id]) event.add(new Option("目前使用 · " + this.names[cfg.links[this.id]], "keep"));
       event.value = cfg.links[this.id] ? "keep" : this.draft.enabled ? "self" : "default";
     }
+    const areas = areasFor(this.config.formId);
+    select("targetPart").replaceChildren(
+      new Option("任意部位", "any"),
+      ...Object.entries(areas).map(([id, title]) => new Option(title, id)),
+    );
     select("targetPart").value = rule?.part || "any";
     select("mods").value = rule?.mods || "";
     select("keyCode").value = rule?.code || "KeyG";
@@ -611,7 +628,7 @@ export class SceneEditor {
         btn("resetScene").textContent = "确认还原";
         return;
       }
-      cfg.scenes[this.id] = this.id === "pinch" ? pinchPreset(cfg) : example(this.id as Trigger);
+      cfg.scenes[this.id] = this.id === "pinch" ? pinchPreset(cfg) : example(this.id as Trigger, this.config);
       delete cfg.links[this.id];
       dialog.close();
       this.changed();
@@ -711,9 +728,9 @@ export class SceneEditor {
           t === "copy"
             ? structuredClone(this.draft)
             : t === "pool"
-              ? example("pat")
+              ? example("pat", cfg)
               : t === "roam" || t === "rapid"
-                ? example(t)
+                ? example(t, cfg)
                 : t === "voice"
                   ? voiceExample()
                   : { enabled: true, steps: [] };
@@ -878,7 +895,7 @@ export class SceneEditor {
       : waiting
         ? waitFor()
         : voice
-          ? voiceStep("你好！", "zh-CN")
+          ? voiceStep("", "zh-CN")
           : step(
               pool ? "Idle" : source,
               0,
@@ -896,6 +913,7 @@ export class SceneEditor {
       item.label = source === "#gate" ? "计数分支" : "动作夹";
       if (source === "#gate") item.gate = { after: 3, reset: 30 };
     }
+    if (voice) setAuto(this.config, item, keyOf(s, this.id, from));
     const i = s.steps.push(item) - 1;
     if (ref) {
       const cycle = referenceProblem(this.config);

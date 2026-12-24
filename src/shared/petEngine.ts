@@ -1,3 +1,4 @@
+import { PoseBridge } from "./poseBridge";
 import { resolveRig, flame } from "./rigFix";
 import { buildMotion, type MotionRef } from "./motions";
 import { SoftGrab, partAt } from "./pinch";
@@ -198,8 +199,7 @@ export class Pet3DEngine {
   private h = 1;
   private box = { left: 0, right: 0, top: 0, bottom: 0 };
   private stagePoint = new THREE.Vector3();
-  private fade = { elapsed: 0, seconds: 0 };
-  private layers = new Map<THREE.AnimationAction, { start: number }>();
+  readonly bridge = new PoseBridge();
 
   private readonly loader = new GLTFLoader();
   private readonly texLoader = new THREE.TextureLoader();
@@ -215,7 +215,6 @@ export class Pet3DEngine {
   private hemiLight: THREE.HemisphereLight;
 
   private mixer: THREE.AnimationMixer | null = null;
-  private alternate = new WeakMap<THREE.AnimationClip, THREE.AnimationClip>();
   private clips = new Map<string, THREE.AnimationClip>();
   private currentAction: THREE.AnimationAction | null = null;
   private currentClipName = "";
@@ -509,7 +508,7 @@ export class Pet3DEngine {
       this.mixer.stopAllAction();
       this.mixer = null;
     }
-    this.layers.clear();
+    this.bridge.reset();
     this.pinch.reset();
     this.stageLift = 0;
     if (this.loadedRoot) {
@@ -530,7 +529,7 @@ export class Pet3DEngine {
       }
       for (const sk of skeletons) sk.dispose();
     }
-    this.alternate = new WeakMap();
+
     this.activeTrim = null;
     this.currentAction = null;
     this.currentClipName = "";
@@ -689,6 +688,7 @@ export class Pet3DEngine {
       if (!(obj as THREE.Mesh).isMesh) return;
       const mesh = obj as THREE.Mesh;
       mesh.frustumCulled = false;
+      mesh.userData.petForm = this.currentForm?.id || "";
       this.hitMeshes.push(mesh);
       // Use the projected silhouette as broad phase. The skinned bind-pose
       // sphere is stale once the head or tail leaves its initial position.
@@ -917,26 +917,13 @@ export class Pet3DEngine {
       return true;
     }
 
-    let nextAction = this.mixer.clipAction(clip);
-    // Two cuts from the same take need distinct animation cursors during the blend.
-    if (opts.forceRestart && fadeSec > 0 && this.currentAction === nextAction) {
-      let copy = this.alternate.get(clip);
-      if (!copy) {
-        copy = new THREE.AnimationClip(clip.name + "__blend", clip.duration, clip.tracks);
-        this.alternate.set(clip, copy);
-      }
-      nextAction = this.mixer.clipAction(copy);
-    }
-    const fading = this.currentAction && this.currentAction !== nextAction && fadeSec > 0.001;
-    for (const [action, layer] of this.layers) {
-      if (!fading) {
-        action.stop();
-        this.layers.delete(action);
-      } else layer.start = action.getEffectiveWeight();
-    }
-    const start = fading ? (this.layers.get(nextAction)?.start ?? 0) : 1;
-    this.layers.set(nextAction, { start });
-    this.fade = { elapsed: 0, seconds: fading ? fadeSec : 0 };
+    const previous =
+      this.currentAction && fadeSec > 0.001
+        ? this.bridge.capture(this.mixer.getRoot() as THREE.Object3D)
+        : [];
+    this.bridge.reset();
+    this.currentAction?.stop();
+    const nextAction = this.mixer.clipAction(clip);
     nextAction.reset();
     nextAction.setLoop(THREE.LoopOnce, 1);
     nextAction.clampWhenFinished = true;
@@ -944,8 +931,10 @@ export class Pet3DEngine {
     // be enforced and loses the remainder on a short or reversed edit.
     nextAction.paused = true;
     nextAction.time = reverse ? outTime : inTime;
-    nextAction.setEffectiveWeight(start);
+    nextAction.setEffectiveWeight(1);
     nextAction.play();
+    this.mixer.update(0);
+    if (previous.length) this.bridge.build(previous, Math.min(fadeSec, 1));
     this.currentAction = nextAction;
     this.currentClipName = clipName;
     return true;
@@ -960,7 +949,7 @@ export class Pet3DEngine {
     const dur = this.getClipDuration(this.currentClipName);
     const clamped = Math.max(0, Math.min(seconds, dur));
     this.currentAction.time = clamped;
-    if (!blend) this.fade.elapsed = this.fade.seconds;
+    if (!blend) this.bridge.reset();
   }
 
   private pick(x: number, y: number) {
@@ -998,18 +987,10 @@ export class Pet3DEngine {
     if (this.mixer && this.currentAction && this.activeTrim) {
       if (!this.paused) {
         this.currentAction.time = advanceTime(this.currentAction.time, safeDt, this.activeTrim);
-        this.fade.elapsed += safeDt;
       }
-      const t = this.fade.seconds > 0 ? Math.min(1, this.fade.elapsed / this.fade.seconds) : 1;
-      const f = t * t * (3 - 2 * t);
-      for (const [action, layer] of this.layers) {
-        const target = action === this.currentAction ? 1 : 0;
-        if (t === 1 && !target) {
-          action.stop();
-          this.layers.delete(action);
-        } else action.setEffectiveWeight(layer.start * (1 - f) + target * f);
-      }
+      this.bridge.restore();
       this.mixer.update(0);
+      this.bridge.apply(this.paused ? 0 : safeDt);
     }
     this.pinch.tick(safeDt);
     // Natural eye blink timer

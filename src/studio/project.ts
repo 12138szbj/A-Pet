@@ -46,7 +46,7 @@ async function archive(current: PetRuntimeConfig) {
     motions: Record<string, unknown> = {};
   for (const c of [saved.config, ...Object.values(saved.config.roster.profiles)]) {
     for (const key of Object.keys(triggers) as Trigger[])
-      if (!c.behavior.hidden.includes(key)) c.scenes[key] ??= example(key);
+      if (!c.behavior.hidden.includes(key)) c.scenes[key] ??= example(key, c);
     for (const g of c.gifs) {
       const k = g.fileId || g.id;
       files[k] ??= await encode(await fileStore(k));

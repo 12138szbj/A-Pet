@@ -141,6 +141,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
   let chosenScene = "";
   let approach: { x: number; y: number; dx: number; dy: number; time: number } | null = null;
   let atCursor = false;
+  let triggerPoint: { x: number; y: number } | null = null;
   let pinchPath: Cue[] = [];
   let draggingKey = "";
   const events = new Events(
@@ -167,12 +168,18 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     return player.resolve(true, form, gateMemory);
   }
   function travel(c: Cue) {
-    const target = cursor ?? { x: active.left + active.width / 2, y: active.floor - unit * 0.7 };
+    const target = triggerPoint ?? { x: active.left + active.width / 2, y: active.floor - unit * 0.7 };
     if (config.behavior.display.id === "auto") {
       const area = choose(physicalScreens, "auto", target.x, target.y);
       if (area.id !== active.id) {
+        const fromX = x,
+          fromY = y;
         selectScreen(area.id);
         position();
+        // The pet window spans the virtual desktop; keep the world coordinates
+        // while moving between work areas with different origins/floors.
+        x = fromX;
+        y = fromY;
       }
     }
     const dx = clamp(target.x, leftBound, rightBound) - x;
@@ -181,15 +188,15 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
         ? active.floor
         : clamp(target.y + unit * 0.66, Math.min(active.top + unit * 1.36 + 12, active.floor), active.floor);
     const dy = foot - y;
-    const time = clamp(
-      Math.hypot(dx, dy) / Math.max(140, config.physics.run * c.speed),
+    const time = Math.max(
+      Math.hypot(dx, dy) / Math.max(1, config.physics.run * c.speed),
       c.motion === "project" ? 0.4 : 0.2,
-      6,
     );
     c.edit.loop = true;
     if (!c.block) c.seconds = time;
     c.hold = time;
-    player.heading.dir = dx > 0 ? 1 : -1;
+    if (Math.abs(dx) > 1) player.heading.dir = dx > 0 ? 1 : -1;
+    actorEl.dataset.targetX = String(x + dx);
     approach = { x, y, dx, dy, time };
     atCursor = true;
   }
@@ -285,8 +292,10 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     if (rightBound <= leftBound) {
       leftBound = rightBound = active.left + active.width / 2;
     }
-    if (mode !== "entry" && mode !== "leave") x = clamp(x, leftBound, rightBound);
-    y = clamp(y, Math.min(active.floor, active.top + top + pad), active.floor);
+    if (!approach) {
+      if (mode !== "entry" && mode !== "leave") x = clamp(x, leftBound, rightBound);
+      y = clamp(y, Math.min(active.floor, active.top + top + pad), active.floor);
+    }
     actorEl.style.transform =
       "translate3d(" + Math.round(x - width / 2) + "px," + Math.round(y - height) + "px,0)";
     const gutter = Math.max(active.left - x + 142, Math.min(0, active.right - x - 142));
@@ -326,6 +335,8 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
     if (engine.pinch.active) {
       engine.pinch.reset();
     }
+    triggerPoint = cursor && { ...cursor };
+    if (next !== "idle" && next !== "drag" && mode !== "pinch") silence();
     mode = next;
     actorEl.dataset.mode = next;
     engine.setShadowVisible(next !== "drag" && next !== "fall");
@@ -457,6 +468,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
       return;
     }
     if (scene.enabled && scene.steps.length) {
+      if (id === "click" || id === "rapid") silence();
       if (id === "sleep") {
         silence();
         wakeRequested = false;
@@ -539,6 +551,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
       actorEl.dataset.language = cue.voice.lang;
     } else delete actorEl.dataset.language;
     if (cue.line || cue.voice) showSpeech(cue.line);
+    else if (mode === "click" || mode === "rapid") silence();
   };
   player.onEnd = () => {
     if (mode === "idle" && config.wander && pointer === null && radialEl.hidden) trigger("roam");
@@ -928,7 +941,9 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
           cancelTap();
           custom(dbl);
         } else {
-          if (!m && now >= nextRapid) clicks = clicks.filter((t) => now - t < rule.window).concat(now);
+          const fresh = !clicks.length || now - clicks.at(-1)! > Math.min(345, rule.window);
+          if (!m && now >= nextRapid)
+            clicks = (fresh ? [] : clicks.filter((t) => now - t < rule.window)).concat(now);
           else clicks = [];
           if (
             clicks.length >= rule.taps &&
@@ -1030,7 +1045,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
         peak = Math.max(peak, active.floor - y);
         if (y >= active.floor) land();
         else if (y < active.top + unit * 1.1 && vy < 0) vy = 0;
-      } else if (pointer === null && radialEl.hidden) {
+      } else if (!approach && pointer === null && radialEl.hidden) {
         const dx = player.distance(dt, 260);
         x += dx;
         if (leftBound + 6 < rightBound) {
@@ -1045,11 +1060,7 @@ function mount(host: HTMLElement, initial: PetRuntimeConfig, slot: number): Acto
       if (approach) {
         const p = clamp(player.elapsed / approach.time, 0, 1),
           t = p * p * (3 - 2 * p);
-        if (cursor && player.cue.motion === "project") {
-          const dest = clamp(cursor.x, leftBound, rightBound);
-          if (Math.abs(dest - x) > 5) player.heading.dir = dest >= x ? 1 : -1;
-          approach.dx = dest - approach.x;
-        }
+
         x = approach.x + approach.dx * t;
         y = approach.y + approach.dy * t;
       } else if (!atCursor && mode !== "drag" && mode !== "fall" && !flight && y < active.floor)

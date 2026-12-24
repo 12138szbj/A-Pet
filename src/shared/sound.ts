@@ -65,10 +65,12 @@ export class PetSounds {
       a.gain.gain.setTargetAtTime(this.level(a.channel), a.gain.context.currentTime, 0.015);
   }
   stop() {
+    clearTimeout(this.example);
     ++this.serial;
     this.stopped = true;
     for (const { node, gain } of this.playing) {
       const t = gain.context.currentTime;
+      gain.gain.cancelScheduledValues(t);
       gain.gain.setTargetAtTime(0, t, 0.006);
       node.stop(t + 0.03);
     }
@@ -138,8 +140,17 @@ export class PetSounds {
     const f = this.form(),
       token = this.serial,
       started = ctx.currentTime;
+    // Fire's Show and Relax contain loud battle Foley. During gentle contact keep
+    // the actor's own voice, with a short release, and never pitch-shift it.
+    const gentle =
+      !example &&
+      !this.player.config().sound.overrides[this.player.cue.clip] &&
+      f.id.startsWith("Fir_") &&
+      ["Happy", "Show", "Relax"].includes(r.pair) &&
+      this.player.cue.contact;
     const schedule = async (channel: "voice" | "effects", asset: string | undefined, at = 0) => {
-      if (!asset) return;
+      if (!asset || (gentle && channel === "effects")) return;
+      const pitch = channel === "voice" ? 1 : rate;
       const id = "/packs/" + encodeURIComponent(this.player.config().packId) + "/" + asset;
       try {
         if (!this.buffers.has(id)) {
@@ -158,14 +169,20 @@ export class PetSounds {
         if (token !== this.serial) return;
         const now = ctx.currentTime,
           when = started + at - elapsed,
-          offset = Math.max(0, now - when) * rate;
+          offset = Math.max(0, now - when) * pitch;
         if (offset >= b.duration) return;
         const gain = ctx.createGain(),
           node = ctx.createBufferSource(),
           entry = { node, gain, channel };
         node.buffer = b;
-        node.playbackRate.value = rate;
-        gain.gain.value = this.level(channel);
+        node.playbackRate.value = pitch;
+        gain.gain.value = this.level(channel) * (gentle ? 0.66 : 1);
+        if (gentle) {
+          const end = started + Math.min(b.duration, length) - elapsed;
+          if (end <= now + 0.015) return;
+          gain.gain.setValueAtTime(gain.gain.value, Math.max(now, end - 0.14));
+          gain.gain.linearRampToValueAtTime(0, end);
+        }
         node.connect(gain);
         gain.connect(ctx.destination);
         this.playing.add(entry);

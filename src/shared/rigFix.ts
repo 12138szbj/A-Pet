@@ -6,6 +6,9 @@ export function resolveRig(clips: THREE.AnimationClip[], id: string) {
   const base = clips.find((c) => c.name === "Pos_LookBase");
   if (!base) return;
   const pose = new Map(base.tracks.map((t) => [t.name, t.values]));
+  // The Suits export has animated translations in set space even on thighs,
+  // fingers and wing links. Keep local bone lengths from this form's own idle.
+  const rest = new Map(clips.find((c) => c.name === "World_Idle")?.tracks.map((t) => [t.name, t.values]));
   const dragon = id.startsWith("Gho_");
   const v = new THREE.Quaternion(),
     ref = new THREE.Quaternion();
@@ -18,6 +21,24 @@ export function resolveRig(clips: THREE.AnimationClip[], id: string) {
     for (const track of clip.tracks) {
       const a = track.values,
         b = pose.get(track.name);
+      if (
+        !dragon &&
+        /^Suits105_/.test(clip.name) &&
+        track.name.endsWith(".position") &&
+        track.name !== "Root.position"
+      ) {
+        const home = rest.get(track.name) ?? b;
+        if (home) {
+          const hip = track.name === "Bip001.position";
+          const first = a.slice(0, 3);
+          for (let i = 0; i < a.length; i++) {
+            const axis = i % 3,
+              span = axis === 1 ? 0.18 : 0.09;
+            a[i] = home[axis] + (hip ? span * Math.tanh((a[i] - first[axis]) / span) : 0);
+          }
+          continue;
+        }
+      }
       if (delta && b) {
         if (track.name.endsWith(".position")) {
           for (let i = 0; i < a.length; i++) a[i] += b[i % 3];

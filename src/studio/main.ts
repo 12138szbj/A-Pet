@@ -1,3 +1,5 @@
+import { persona, textFor, tune, tuneParts } from "../shared/lines";
+import { readPinch } from "../shared/rules";
 import { Portal } from "./portal";
 import { Field } from "./field";
 import { palette, theme } from "./today";
@@ -12,6 +14,7 @@ import {
   mergeQuickChanges,
 } from "../shared/companions";
 import { installProject } from "./project";
+import { installSplitters } from "./split";
 import { soundPanel } from "./soundPanel";
 import { DraftHistory, installCommands } from "./commands";
 import { readLayers, readRotations, saveMotion, type Candidate } from "../shared/motions";
@@ -167,6 +170,16 @@ const player = new Player(engine, () => config);
 const form = () => manifest.forms.find((f) => f.id === config.formId) ?? manifest.forms[0];
 const history6 = new DraftHistory();
 const sounds = soundPanel(player, form, changed, notify);
+function hushPreview() {
+  sounds.stop();
+  if (player.cue) player.setPaused(true);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hushPreview();
+});
+window.addEventListener("pagehide", hushPreview);
+if ("__TAURI_INTERNALS__" in window)
+  void import("@tauri-apps/api/event").then(({ listen }) => listen("studio-hidden", hushPreview));
 const monitors = new MonitorPanel(() => config, changed);
 function engineSkillLabels() {
   const phases = {
@@ -255,6 +268,40 @@ function changed() {
     notify("草稿未保存，请检查本机存储空间。" + String(e));
   }
 }
+const lineDialog = el("lineDialog") as HTMLDialogElement,
+  wordsStyle = el("wordsStyle") as HTMLInputElement;
+const sampleStyle = () => {
+  const tmp = { ...config, lineStyle: wordsStyle.value.trim() },
+    style = persona(tmp.formId, tmp.lineStyle);
+  el("lineMatch").textContent = (style.matched ? "关键词匹配" : "沿用伙伴默认") + " · " + style.name;
+  el("lineSample").replaceChildren(
+    ...Object.entries({ click: "单击", ask: "求摸摸", pat: "回应", care3: "关怀" }).map(([k, v]) => {
+      const p = document.createElement("p");
+      p.textContent = v + "　" + textFor(tmp, k);
+      return p;
+    }),
+  );
+};
+button("lineSettings").onclick = () => {
+  wordsStyle.value = config.lineStyle || "";
+  sampleStyle();
+  lineDialog.showModal();
+};
+wordsStyle.oninput = sampleStyle;
+button("lineCancel").onclick = () => lineDialog.close();
+button("lineApply").onclick = () => {
+  const previous = config.lineStyle;
+  config.lineStyle = wordsStyle.value.trim();
+  tuneParts(config, previous);
+  for (const [id, s] of Object.entries(config.scenes)) tune(s, id, config);
+  readPinch(config);
+  changed();
+  prefs.refresh();
+  editor.hide();
+  if (panel === "scene") editor.refresh();
+  lineDialog.close();
+  notify("已更新自动台词，可撤销或同步到桌宠");
+};
 function currentGif() {
   return config.gifs.find((g) => g.id === selected);
 }
@@ -625,6 +672,7 @@ function selectPanel(target: string) {
   el("timelineHint").textContent = "拖动首尾裁剪 · 双击插帧 · 拖点变速";
   clipSearch.value = "";
   prefs.refresh();
+  split.restore();
   resizeViewport();
   if (panel === "monitors") monitors.render();
   if (graph) {
@@ -1565,6 +1613,7 @@ installCommands({
     notify(config.sound.enabled ? "已启用动作声音" : "动作声音已静音");
   },
 });
+const split = installSplitters(() => family(config.formId), resizeViewport);
 window.addEventListener("resize", resizeViewport);
 
 let lastTs = performance.now();
@@ -1596,10 +1645,7 @@ function loop(now: number) {
     !player.loading &&
     now - activity >= portal.data.idle * 1000
   ) {
-    sleeping = { panel, selected, time: player.time, paused: player.paused };
-    sounds.stop();
-    player.setPaused(true);
-    field.enter();
+    openSpace();
     requestAnimationFrame(loop);
     return;
   }
@@ -1733,6 +1779,12 @@ let portal: Portal;
 let activity = performance.now(),
   held = false;
 let sleeping: { panel: string; selected: string; time: number; paused: boolean } | undefined;
+function openSpace() {
+  if (sleeping || busy || !player.cue || engine.getCustomModelLabel()) return;
+  sleeping = { panel, selected, time: player.time, paused: player.paused };
+  hushPreview();
+  field.enter(portal.data.motion);
+}
 const field = new Field(player, getClipEdit, (clip) => {
   const old = sleeping!;
   sleeping = undefined;
@@ -1790,6 +1842,10 @@ function leaveEditor() {
   portal.show();
 }
 button("partnersOpen").onclick = leaveEditor;
+button("spaceHome").onclick = () => {
+  field.exit();
+  leaveEditor();
+};
 button("desktopShow").onclick = () => {
   const key = family(config.formId);
   if (!actors(applied).includes(key)) return notify("请先在首页启动这位伙伴");
@@ -1868,6 +1924,7 @@ async function boot() {
       saveDraft(config);
       dirty();
     },
+    openSpace,
   );
   history6.reset(config);
   for (const id of ["dark", "light"] as const)

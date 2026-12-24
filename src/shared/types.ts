@@ -156,6 +156,7 @@ export type Gesture = {
 };
 export type Rounds = { kind: "seconds" | "cycles"; min: number; max: number };
 export interface SceneStep {
+  suggestion?: { key: string; text: string };
   fade?: number;
   newJump?: boolean;
   ref?: string;
@@ -186,8 +187,37 @@ export interface PetScene {
   steps: SceneStep[];
 }
 
-export const regions = { head: "脸和耳朵", chest: "胸毛", tail: "尾巴", body: "身体", paws: "四肢" };
+export const regions = {
+  head: "脸和耳朵",
+  chest: "胸毛",
+  tail: "尾巴",
+  body: "身体",
+  paws: "四肢",
+  wings: "双翼",
+};
 export type Region = keyof typeof regions;
+export function areasFor(formId: string = ""): Partial<typeof regions> {
+  if (formId.startsWith("Fir_"))
+    return {
+      head: "额角与脸",
+      chest: "胸肌与肩",
+      paws: "拳头与臂焰",
+      wings: "蝠翼",
+      tail: "焰尾",
+      body: "腰腹",
+    };
+  if (formId.startsWith("Gho_"))
+    return {
+      head: "龙首与下颌",
+      chest: "颈部与胸甲",
+      paws: "龙爪与四肢",
+      wings: "龙翼",
+      tail: "长尾",
+      body: "腰背",
+    };
+  const { wings, ...wolf } = regions;
+  return wolf;
+}
 export type Feedback = { line: string; eye: number; reaction: string };
 export const defaultPinch = {
   follow: 30,
@@ -200,6 +230,7 @@ export const defaultPinch = {
     chest: { line: "蓬松度检查通过。", eye: 6, reaction: "Relax" },
     tail: { line: "诶！尾巴会痒！", eye: 2, reaction: "Shock" },
     body: { line: "轻一点嘛。", eye: 5, reaction: "Show" },
+    wings: { line: "别揪翅膀。", eye: 2, reaction: "Shock" },
     paws: { line: "挠到爪垫了！", eye: 3, reaction: "Alert" },
   } as Record<Region, Feedback>,
 };
@@ -238,6 +269,8 @@ export const soundDefaults = {
 export interface PetRuntimeConfig {
   roster: { running?: string[]; visible: string[]; profiles: Record<string, PetRuntimeConfig> };
   nickname: string;
+  lineStyle?: string;
+  dialogueVersion?: number;
   care: { min: number; max: number };
   sound: typeof soundDefaults;
   modules: import("./motions").MotionRef[];

@@ -10,12 +10,22 @@ type Affected = {
   v: number[];
 };
 
-function classify(b: T.Bone | undefined): Region {
+export function classify(b: T.Bone | undefined, form = ""): Region {
+  const fire = form.startsWith("Fir_"),
+    dragon = form.startsWith("Gho_");
   for (let p: T.Object3D | null = b ?? null; p; p = p.parent) {
     const name = p.name;
-    if (/tail/i.test(name) || /^Bone0(0[1-7]|1[01])$/.test(name)) return "tail";
+    if (dragon && /_Wings_/.test(name)) return "wings";
+    if (fire && /^Bone/.test(name)) {
+      if (/^Bone(028|029|032|033|035|030|003|027|017|014|016|019|060)$/.test(name)) return "wings";
+      if (/^Bone(001|010|011|009|013|052|055|057|059)$/.test(name)) return "tail";
+      // Accessory bones inherit from their actual forearm or head parent.
+      continue;
+    }
+    if (/tail/i.test(name) || (!dragon && !fire && /^Bone0(0[1-7]|1[01])$/.test(name))) return "tail";
+    if (dragon && /xiahe|Mouse/.test(name)) return "head";
     if (/Head/.test(name)) return "head";
-    if (/-Thigh|-Calf|-Foot|-Hand|-Forearm|-UpperArm|-Toe|-Finger/.test(name)) return "paws";
+    if (/-HorseLink|-Thigh|-Calf|-Foot|-Hand|-Forearm|-UpperArm|-Toe|-Finger/.test(name)) return "paws";
     if (/Neck|Spine1|Clavicle/.test(name)) return "chest";
   }
   return "body";
@@ -35,7 +45,7 @@ export function partAt(hit: T.Intersection): Region {
     for (let k = 0; k < 4; k++) {
       const w = skinWeight.getComponent(i, k) * bary[j];
       if (w <= 0) continue;
-      const id = classify(mesh.skeleton.bones[skinIndex.getComponent(i, k)]);
+      const id = classify(mesh.skeleton.bones[skinIndex.getComponent(i, k)], mesh.userData.petForm);
       votes.set(id, (votes.get(id) || 0) + w);
     }
   });
@@ -75,7 +85,11 @@ export class SoftGrab {
       (camera instanceof T.PerspectiveCamera ? distance : 1);
     const right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
     const up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-    const radius = (this.radius = game.radius / 100);
+    const target = partAt(hit);
+    const articulated = /^(Fir_|Gho_)/.test(hit.object.userData.petForm);
+    const radius = (this.radius =
+      (game.radius / 100) *
+      (articulated && target === "wings" ? 1.16 : articulated && target === "tail" ? 0.76 : 1));
     this.follow = game.follow / 100;
     this.squeeze = game.squeeze / 100;
     this.limit = Math.min(game.stretch / 100, radius * 0.85);
@@ -90,6 +104,10 @@ export class SoftGrab {
       if (!mesh.isMesh || used.has(mesh.geometry)) continue;
       used.add(mesh.geometry);
       const a = mesh.geometry.attributes.position;
+      const joints =
+        articulated && mesh.isSkinnedMesh
+          ? mesh.skeleton.bones.map((b) => classify(b, mesh.userData.petForm))
+          : null;
       const buf: Affected = { a, indices: [], base: [], tangents: [], u: [], v: [] };
       for (let i = 0; i < a.count; i++) {
         mesh.getVertexPosition(i, world).applyMatrix4(mesh.matrixWorld);
@@ -102,7 +120,14 @@ export class SoftGrab {
         const local = Math.max(0, 1 - core * core) ** 2;
         const spill = Math.max(0, 1 - (d / 1.95) ** 2) ** 2 * (1 - local);
         // r=1 at contact. Neighbourhood motion lags the point being dragged.
-        const r = 1;
+        let r = 1;
+        if (joints && !onContact) {
+          const { skinIndex, skinWeight } = mesh.geometry.attributes;
+          let matching = 0;
+          for (let j = 0; j < 4; j++)
+            if (joints[skinIndex.getComponent(i, j)] === target) matching += skinWeight.getComponent(i, j);
+          r = 0.16 + 0.84 * Math.min(1, matching);
+        }
         scratch.fromBufferAttribute(a, i);
         // Skinning is affine in position. Its columns are the images of the unit axes.
         for (let j = 0; j < 3; j++) {
@@ -125,7 +150,7 @@ export class SoftGrab {
       if (buf.indices.length) this.buffers.push(buf);
     }
     if (!this.active) return;
-    this.region = partAt(hit);
+    this.region = target;
     this.eye = game.feedback[this.region].eye;
     this.pressed = true;
     return this.region;

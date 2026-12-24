@@ -1,3 +1,4 @@
+import { atmosphere, extract } from "./r19.js";
 import { palette, readHome, saveHome, theme, weather, dayKey, type Palette } from "./today";
 import { family, profileFor, archiveKey, actors } from "../shared/companions";
 import type { PetRuntimeConfig as Profile, PetFormManifest as Form } from "../shared/types";
@@ -35,81 +36,6 @@ function grooves(canvas: HTMLCanvasElement, index: number, p: Palette) {
   }
 }
 
-// A single 2D canvas behind all cards, throttled and suspended off the homepage.
-function atmosphere(moving: () => boolean) {
-  const cv = el("firmament") as HTMLCanvasElement,
-    g = cv.getContext("2d")!;
-  let last = -100,
-    dx = 0,
-    dy = 0,
-    x = 0,
-    y = 0,
-    raf = 0;
-  const dust = Array.from({ length: 2500 }, (_, i) => [
-    Math.random() * TAU,
-    Math.sqrt(Math.random()),
-    Math.random() * 0.9 + 0.1,
-    i % 3,
-  ]);
-  cv.onpointermove = (e) => {
-    dx = (e.clientX / innerWidth - 0.5) * 38;
-    dy = (e.clientY / innerHeight - 0.5) * 26;
-  };
-  function paint(t: number) {
-    if (el("lobby").hidden || document.hidden) {
-      raf = 0;
-      return;
-    }
-    raf = moving() ? requestAnimationFrame(paint) : 0;
-    if (t - last < 48 && raf) return;
-    last = t;
-    if (cv.width !== innerWidth || cv.height !== innerHeight) {
-      cv.width = innerWidth;
-      cv.height = innerHeight;
-    }
-    g.clearRect(0, 0, cv.width, cv.height);
-    x += (dx - x) * 0.08;
-    y += (dy - y) * 0.08;
-    const r = Math.min(innerWidth * 0.5, innerHeight * 0.56);
-    g.save();
-    g.translate(cv.width / 2 + x, cv.height * 0.54 + y);
-    g.rotate(t * 0.000018);
-    g.fillStyle = "#ede4ff";
-    for (const [a, h, z, l] of dust) {
-      const rad = r * Math.pow(h, 0.62) * (1 + 0.035 * Math.sin(5 * a + t * 0.00036 + l));
-      g.globalAlpha = 0.6 * z * h;
-      g.fillRect(rad * Math.cos(a), rad * Math.sin(a), z + 0.48, z + 0.48);
-    }
-    g.strokeStyle = "#dacfff";
-    g.lineWidth = 0.65;
-    for (let j = 0; j < 18; j++) {
-      g.globalAlpha = 0.05 + (j % 5) * 0.017;
-      g.beginPath();
-      for (let i = 0; i <= 90; i++) {
-        const a = (TAU * i) / 90,
-          rad =
-            r *
-            (0.64 +
-              j * 0.021 +
-              0.029 * Math.sin(a * 6 + t * 0.00025 + j * 0.33) +
-              0.017 * Math.cos(a * 11 + j * 0.14));
-        g.lineTo(rad * Math.cos(a), rad * Math.sin(a));
-      }
-      g.closePath();
-      g.stroke();
-    }
-    g.restore();
-  }
-  const refresh = () => {
-    cancelAnimationFrame(raf);
-    last = -100;
-    paint(performance.now());
-  };
-  window.addEventListener("resize", refresh);
-  document.addEventListener("visibilitychange", refresh);
-  return refresh;
-}
-
 export class Portal {
   data = readHome();
   private index = 0;
@@ -118,7 +44,11 @@ export class Portal {
   private day = "";
   private city = "";
   private version = 0;
-  private drawing = atmosphere(() => this.data.motion);
+  private drawing = atmosphere(
+    el("firmament"),
+    () => this.data.motion,
+    () => this.current,
+  );
   private cards: HTMLElement[] = [];
   private loading = false;
   private timer = 0;
@@ -128,6 +58,7 @@ export class Portal {
     private edit: (k: string) => Promise<void>,
     private launch: (key: string) => Promise<void>,
     private swap: () => void,
+    private openField: () => void,
   ) {
     this.keys = [...new Set(forms.map((f) => family(f.id)))];
     let openTimer = 0;
@@ -145,11 +76,11 @@ export class Portal {
       n.innerHTML =
         '<button class="face"><canvas></canvas><img draggable="false"><span class="serial"></span><span class="tracks"></span><strong></strong></button><button class="start"></button>';
       const b = n.querySelector<HTMLButtonElement>(".face")!;
-      b.title = "单击查看配色，双击进入工作台";
+      b.title = "单击查看配色，双击进入伙伴空间";
       b.onclick = (e) => {
         if (e.detail > 1 || this.loading) return;
         if (e.detail === 0) {
-          void this.enter(key);
+          void this.enter(key, !this.data.direct);
           return;
         }
         clearTimeout(openTimer);
@@ -163,7 +94,7 @@ export class Portal {
       };
       b.ondblclick = () => {
         clearTimeout(openTimer);
-        void this.enter(key);
+        void this.enter(key, !this.data.direct);
       };
       const start = n.querySelector<HTMLButtonElement>(".start")!;
       start.onclick = async (ev) => {
@@ -188,17 +119,62 @@ export class Portal {
       choose(this.index + Math.sign(e.deltaY));
     };
     let anchor = 0,
+      tracking = -1,
       drag = false;
-    el("carousel").onpointerdown = (e) => {
+    el("lobby").onpointerdown = (e) => {
+      if (
+        this.loading ||
+        this.open ||
+        e.button !== 0 ||
+        (e.target as HTMLElement).closest("header,.today,.start,#fileCard")
+      )
+        return;
       anchor = e.clientX;
+      tracking = e.pointerId;
       drag = false;
     };
-    el("carousel").onpointerup = (e) => {
-      if (Math.abs(e.clientX - anchor) > 50) {
-        drag = true;
-        choose(this.index + Math.sign(anchor - e.clientX));
+    el("lobby").onpointermove = (e) => {
+      if (tracking !== e.pointerId) return;
+      const dist = e.clientX - anchor;
+      if (!drag && Math.abs(dist) < 6) return;
+      if (!drag) {
+        el("lobby").setPointerCapture(tracking);
+        clearTimeout(openTimer);
+      }
+      drag = true;
+      this.drawing.hold(true);
+      const width = this.cards[this.index].offsetWidth;
+      const d = Math.max(-1, Math.min(1, dist / (width * 0.78)));
+      for (const n of this.cards) {
+        const p = Number(n.dataset.place) + d;
+        const lens = 0.18 + 0.82 / (1 + 1.65 * p * p) ** 0.92;
+        n.style.transition = "none";
+        n.style.transform =
+          "translate(calc(-50% + " +
+          p * Math.min(width * 0.95, innerWidth * 0.33) +
+          "px),-50%) rotate(" +
+          p * 4.2 +
+          "deg) scale(" +
+          lens +
+          ")";
+        n.style.zIndex = String(Math.round(10 - 3 * Math.abs(p)));
       }
     };
+    const finishDrag = (e: PointerEvent) => {
+      if (tracking !== e.pointerId) return;
+      tracking = -1;
+      this.drawing.hold(false);
+      if (!drag) return;
+      for (const n of this.cards) {
+        n.style.transition = "";
+        n.style.transform = "";
+        n.style.zIndex = "";
+      }
+      if (e.type === "pointerup" && Math.abs(e.clientX - anchor) > 42)
+        choose(this.index + Math.sign(anchor - e.clientX));
+    };
+    for (const ev of ["pointerup", "pointercancel"])
+      window.addEventListener(ev, (e) => finishDrag(e as PointerEvent));
     el("carousel").addEventListener(
       "click",
       (e) => {
@@ -206,7 +182,24 @@ export class Portal {
       },
       true,
     );
-    el("firmament").onclick = () => choose(this.index);
+    el("firmament").onclick = () => {
+      if (!drag && this.open) choose(this.index);
+    };
+    el("firmament").ondblclick = () => void this.enter(this.key, true);
+    el("toSpace").onclick = () => void this.enter(this.key, true);
+    el("colorFromPet").onclick = () => {
+      const im = this.cards[this.index].querySelector("img")!;
+      if (!im.naturalWidth) return this.message("伙伴图像尚未就绪");
+      this.current.colors = extract(im);
+      this.current.active = 1;
+      this.persist();
+      this.render();
+    };
+    el("homeLight").onclick = () => {
+      this.current.theme = this.current.theme === "light" ? "dark" : "light";
+      this.persist();
+      this.render();
+    };
     el("closeFile").onclick = () => choose(this.index);
     el("into").onclick = () => void this.enter(this.key);
     el("swapFire").onclick = () => {
@@ -220,6 +213,7 @@ export class Portal {
       this.card(this.index);
     };
     el("resetTint").onclick = () => {
+      this.current.active = 1;
       this.current.colors = palette({ ...this.data, cards: {} }, this.key).colors;
       this.persist();
       this.render();
@@ -258,6 +252,7 @@ export class Portal {
     };
     const dlg = el("todaySettings") as HTMLDialogElement;
     const settings = () => {
+      input("directOpen").checked = !!this.data.direct;
       input("showClock").checked = this.data.clock;
       input("showWeather").checked = this.data.weather;
       input("showWork").checked = this.data.showWork;
@@ -284,6 +279,7 @@ export class Portal {
       const day = el("workDate").textContent!;
       this.data.work[day] = input("tasks").value.trim();
       Object.assign(this.data, {
+        direct: input("directOpen").checked,
         idle: +input("idleSeconds").value,
         city: input("city").value.trim(),
         showWork: input("showWork").checked,
@@ -294,7 +290,7 @@ export class Portal {
       this.persist();
       dlg.close();
       this.today(true);
-      this.drawing();
+      this.render();
     };
     window.addEventListener("keydown", (e) => {
       if (
@@ -328,12 +324,26 @@ export class Portal {
     clearTimeout(this.timer);
     this.timer = window.setTimeout(() => (el("homeNote").textContent = ""), 3600);
   }
-  async enter(key: string) {
+  async enter(key: string, space = false) {
     if (this.loading) return;
     this.loading = true;
     try {
       this.index = this.keys.indexOf(key);
+      if (this.data.motion) {
+        const start = performance.now();
+        el("lobby").classList.add("fold");
+        await new Promise<void>((done) => {
+          const tick = () => {
+            const t = Math.min(1, (performance.now() - start) / 410);
+            this.drawing.portal(t);
+            if (t < 1 && !document.hidden) requestAnimationFrame(tick);
+            else done();
+          };
+          tick();
+        });
+      }
       await this.edit(key);
+      if (space) this.openField();
     } catch (e) {
       this.show();
       this.message(String(e));
@@ -342,6 +352,8 @@ export class Portal {
     }
   }
   show() {
+    this.drawing.portal(0);
+    el("lobby").classList.remove("fold");
     el("lobby").hidden = false;
     document.body.dataset.surface = "home";
     this.open = false;
@@ -409,9 +421,12 @@ export class Portal {
   render() {
     const lobby = el("lobby");
     lobby.classList.toggle("expanded", this.open);
+    el("gestureText").textContent = this.data.direct ? "工作台" : "动作场";
     el("fileCard").hidden = !this.open;
     const p = this.current;
     theme(p);
+    this.drawing();
+    el("homeLight").textContent = p.theme === "light" ? "☾" : "☀";
     for (const [i, n] of this.cards.entries()) {
       const f = this.card(i),
         count = this.cards.length;
@@ -440,9 +455,29 @@ export class Portal {
             p.colors[i] = pick.value;
             text.textContent = title + "　" + pick.value;
             theme(p);
+            this.drawing();
             this.card(this.index);
           };
           pick.onchange = () => this.persist();
+          label.classList.toggle("chosen", (p.active ?? 1) === i);
+          label.title = "单击应用到工作台，双击编辑色值";
+          let click = 0;
+          label.onclick = (e) => {
+            if (e.target === pick) return;
+            e.preventDefault();
+            clearTimeout(click);
+            click = window.setTimeout(() => {
+              p.active = i;
+              theme(p);
+              this.persist();
+              this.render();
+            }, 230);
+          };
+          label.ondblclick = (e) => {
+            e.preventDefault();
+            clearTimeout(click);
+            pick.click();
+          };
           label.append(pick, text);
           return label;
         }),

@@ -1,5 +1,6 @@
+import { keyOf, setAuto, tune, tuneParts, textFor } from "./lines";
 import { graph } from "./graph";
-import { regions, defaultPinch, type Region } from "./types";
+import { regions, areasFor, defaultPinch, type Region } from "./types";
 import { durationOf, normalizeKeys } from "./tempo";
 export { advanceTime } from "./tempo";
 import { route, pickWeighted, outputs, GateMemory } from "./graph";
@@ -81,14 +82,23 @@ export function separateLines(s: PetScene): PetScene {
 }
 export function pinchPreset(cfg: PetRuntimeConfig): PetScene {
   const scene: PetScene = { enabled: true, steps: [], graph: { pos: {}, edges: [] } };
-  for (const [part, label] of Object.entries(regions)) {
+  for (const [part, label] of Object.entries(areasFor(cfg.formId))) {
     const r = part as Region,
       f = cfg.game.feedback[r];
     const i = scene.steps.push({ ...step("Idle"), pool: true, part: r, label }) - 1;
     scene.steps.push(step(f.reaction || "Idle", 0, f.line));
     scene.graph!.edges.push({ from: -1, to: i, weight: 40 }, { from: i, to: i + 1, weight: 40 });
   }
-  return separateLines(scene);
+  separateLines(scene);
+  for (const [i, n] of scene.steps.entries())
+    if (n.part) {
+      for (const a of outputs(scene, i))
+        for (const e of outputs(scene, a.to, true)) {
+          const line = scene.steps[e.to];
+          if (line.line === textFor(cfg, n.part)) setAuto(cfg, line, n.part);
+        }
+    }
+  return scene;
 }
 function petRequest(): PetScene {
   return separateLines({
@@ -160,6 +170,10 @@ export function prepareConfig(cfg: PetRuntimeConfig, legacy = false) {
       delete cfg.slotOverrides[key];
     }
   }
+  if (typeof cfg.lineStyle !== "string") cfg.lineStyle = "";
+  const oldStyle = !cfg.dialogueVersion;
+  cfg.game.feedback.wings ??= structuredClone(defaultPinch.feedback.wings);
+  if (oldStyle) tuneParts(cfg);
   for (const f of Object.values(cfg.game.feedback)) {
     delete (f as any).voice;
     delete (f as any).pitch;
@@ -200,15 +214,99 @@ export function prepareConfig(cfg: PetRuntimeConfig, legacy = false) {
       steps: [step("Happy", 0, "我在这里！")],
     });
   }
+  for (const [id, s] of Object.entries(cfg.scenes)) {
+    if (
+      oldStyle &&
+      (Object.hasOwn(triggers, id) || ["combo-key-example", "combo-time-example"].includes(id))
+    ) {
+      if (
+        id === "pinch" &&
+        s.graph &&
+        areasFor(cfg.formId).wings &&
+        !s.steps.some((n) => n.part === "wings") &&
+        Object.keys(regions)
+          .filter((k) => k !== "wings")
+          .every((k) => s.steps.some((n) => n.part === k))
+      ) {
+        const i =
+          s.steps.push({ ...step("Idle"), pool: true, part: "wings", label: areasFor(cfg.formId).wings }) - 1;
+        s.steps.push(step(cfg.game.feedback.wings.reaction, 0, cfg.game.feedback.wings.line));
+        s.graph.edges.push({ from: -1, to: i, weight: 40 }, { from: i, to: i + 1, weight: 40 });
+        separateLines(s);
+      }
+      const template = Object.hasOwn(triggers, id) ? example(id as Trigger) : null;
+      if (
+        id === "click" &&
+        s.steps.length === 2 &&
+        s.steps[0].source === "Happy" &&
+        s.steps[1].line === "嗷呜！" &&
+        !s.steps[0].cut
+      )
+        s.steps[0].source = clickSource(cfg);
+      s.steps.forEach((a, i) => {
+        outputs(s, i, true).forEach((edge, j) => {
+          const n = s.steps[edge.to],
+            key = keyOf(s, id, i, j);
+          if (n.voice?.lang !== "zh-CN" || n.suggestion) return;
+          const old = template?.steps[edge.to];
+          const defaults =
+            id === "pinch"
+              ? [defaultPinch.feedback[key as Region]?.line, textFor(cfg, key)]
+              : id === "combo-time-example"
+                ? ["中午啦，起来活动一下吧！"]
+                : id === "combo-key-example"
+                  ? ["我在这里！"]
+                  : [old?.voice ? old.line : ""];
+          if (n.line && defaults.includes(n.line)) setAuto(cfg, n, key);
+        });
+      });
+    }
+    tune(s, id, cfg);
+  }
+  cfg.dialogueVersion = 1;
   return cfg;
 }
-export function example(id: Trigger) {
+function clickSource(cfg: PetRuntimeConfig) {
+  return cfg.formId.startsWith("Fir_") ? "Show" : cfg.formId.startsWith("Gho_") ? "Alert" : "Happy";
+}
+export function example(id: Trigger, cfg?: PetRuntimeConfig) {
   const scene = buildExample(id);
   if (id === "sleep") scene.steps.forEach((n, i) => (n.phase = sleepSlots[i]));
-  return separateLines(scene);
+  if (!cfg) return separateLines(scene);
+  if (id === "pinch") return pinchPreset(cfg);
+  if (id === "click") scene.steps[0].source = clickSource(cfg);
+  separateLines(scene);
+  for (const [i, a] of scene.steps.slice().entries()) {
+    if (a.voice || a.pool || a.ref || a.wait) continue;
+    const links = outputs(scene, i, true);
+    links.forEach((e, j) => setAuto(cfg, scene.steps[e.to], keyOf(scene, id, i, j)));
+    // Voice wires never alter the control-flow path. Keep loops and sleep quiet.
+    if (
+      !links.length &&
+      (id === "pat" ||
+        id === "land" ||
+        (id === "sleep" && [1, 3].includes(i)) ||
+        (id === "roam" && [5, 6, 7, 8, 9, 11].includes(i)) ||
+        id === "stay" ||
+        id === "carry" ||
+        id === "stroke")
+    ) {
+      const g = (scene.graph ??= graph(scene)),
+        n = { ...step("Idle"), voice: { lang: "zh-CN" } };
+      setAuto(cfg, n, keyOf(scene, id, i));
+      const to = scene.steps.push(n) - 1;
+      g.edges.push({
+        from: i,
+        to,
+        weight: 40,
+        chance: ({ roam: 14, stay: 7, stroke: 12, carry: 28, land: 25 } as Record<string, number>)[id] ?? 100,
+      });
+    }
+  }
+  return scene;
 }
 function buildExample(id: Trigger): PetScene {
-  if (id === "pinch") return pinchPreset({ game: defaultPinch } as PetRuntimeConfig);
+  if (id === "pinch") return pinchPreset({ game: defaultPinch, formId: "Dem_Daemo3_001" } as PetRuntimeConfig);
   if (id === "carry" || id === "stroke" || id === "stay")
     return { enabled: true, steps: [step(id === "carry" ? "SwimIdle" : id === "stroke" ? "Swim" : "Idle")] };
   if (id === "ask") return petRequest();
@@ -319,11 +417,11 @@ function buildExample(id: Trigger): PetScene {
 export function sceneFor(cfg: PetRuntimeConfig, id: Trigger): PetScene {
   const link = cfg.links[id];
   if (id !== "sleep" && link && link !== "sleep") {
-    const target = cfg.scenes[link] ?? (Object.hasOwn(triggers, link) ? example(link as Trigger) : null);
+    const target = cfg.scenes[link] ?? (Object.hasOwn(triggers, link) ? example(link as Trigger, cfg) : null);
     if (target) return { ...target, enabled: true };
   }
   if (cfg.behavior.hidden.includes(id)) return { enabled: false, steps: [] };
-  return cfg.scenes[id] ?? example(id);
+  return cfg.scenes[id] ?? example(id, cfg);
 }
 
 export function sourceFor(source: string, cfg: PetRuntimeConfig, form: PetFormManifest): string {
@@ -394,6 +492,7 @@ export interface Cue extends SceneStep {
   edit: ClipTrimEdit;
   slot: string;
   seconds: number;
+  contact?: boolean;
 }
 export function cueFor(
   s: SceneStep,
@@ -446,6 +545,8 @@ export function compile(
       duration,
       s.phase || (id === "impact" && i === 0 ? "landHeavy" : s.source),
     );
+    cue.contact =
+      ["click", "pat", "pinch"].includes(id) || ["click", "pat", "pinch"].some((k) => cfg.links[k] === id);
     if (v >= 0) {
       cue.line = scene.steps[v].line;
       cue.voice = scene.steps[v].voice;
@@ -477,7 +578,7 @@ export function sequence(
   const stack = opts.stack || [],
     budget = opts.budget || { n: 256 };
   if (stack.includes(id) || stack.length >= 12 || --budget.n < 0) return [];
-  const s = cfg.scenes[id] ?? (Object.hasOwn(triggers, id) ? example(id as Trigger) : undefined);
+  const s = cfg.scenes[id] ?? (Object.hasOwn(triggers, id) ? example(id as Trigger, cfg) : undefined);
   if (!s || cfg.behavior.hidden.includes(id) || (s.muted && !opts.exact)) return [];
   const { node, outcome, part, preview } = opts;
   const path =

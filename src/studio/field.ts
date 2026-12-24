@@ -1,3 +1,4 @@
+import { fieldSlot, fieldStep } from "./r19.js";
 import { poster } from "./portal";
 import { Player } from "../shared/player";
 import { step } from "../shared/actions";
@@ -8,33 +9,24 @@ const field = el("actionField"),
   center = el("orb");
 const wrap = (i: number, n: number) => ((i % n) + n) % n;
 
-function spot(layout: number, i: number) {
-  if (layout === 0) {
-    const a = Math.PI * ((2 * i) / 20 + 0.023),
-      inner = i % 2;
-    return [50 + Math.cos(a) * (inner ? 26 : 39), 50 + Math.sin(a) * (inner ? 29 : 39), inner ? 0.82 : 1.13];
-  }
-  if (layout === 1) {
-    const col = i % 10,
-      side = i < 10 ? -1 : 1;
-    return [
-      6 + 9.78 * col,
-      50 + side * (26 + Math.sin(col * 0.67 + side) * 9) + 6 * Math.cos(col * 1.3),
-      0.8 + 0.32 * Math.cos(col * 0.78 + side),
-    ];
-  }
-  // Four rows, with the inner pair opening around the live preview.
-  const k = i % 10,
-    row = k < 3 ? 0 : k < 5 ? 1 : k < 7 ? 2 : 3,
-    col = k - [0, 3, 5, 7][row];
-  return [i < 10 ? 8 + 12 * col : 92 - 12 * col, 14 + row * 24, 1];
-}
 export class Field {
   private live: Player;
   private items: string[] = [];
   private pos = 0;
   private layout = 0;
   private last = 0;
+  private morph = 0;
+  private poses: ReturnType<typeof fieldSlot>[] = [];
+  private before: ReturnType<typeof fieldSlot>[] = [];
+  private kick = 0;
+  private x = 0.5;
+  private y = 0.5;
+  private click = 0;
+  private animated = true;
+  private force = "ripple";
+  private rhythm = "breathe";
+  private paused = false;
+  private lastInput = 0;
   private next = 0;
   private rotate = 0;
   private swap = 0;
@@ -48,10 +40,39 @@ export class Field {
   ) {
     this.live = new Player(player.engine, player.config);
     this.live.gif.canvas.style.display = "none";
+    const options = (id: string, set: (i: number) => void) => {
+      const children = Array.from(el(id).querySelectorAll("button"));
+      children.forEach((b, i) => {
+        b.setAttribute("aria-pressed", String(!i));
+        b.onclick = () => {
+          children.forEach((a) => a.setAttribute("aria-pressed", String(a === b)));
+          set(i);
+        };
+      });
+    };
+    options("layouts", (i) => this.layoutTo(i));
+    options("energy", (i) => (this.force = i ? "swell" : "ripple"));
+    options("rhythm", (i) => (this.rhythm = i ? "float" : "breathe"));
+    field.onpointermove = (e) => {
+      this.x = e.clientX / innerWidth;
+      this.y = e.clientY / innerHeight;
+      this.lastInput = performance.now();
+      field.classList.remove("quiet");
+    };
     field.onwheel = (e) => {
       if (this.pending || !e.deltaY) return;
       e.preventDefault();
+      this.kick += Math.sign(e.deltaY) * 1.8;
       this.choose(this.pos + Math.sign(e.deltaY));
+    };
+    center.onclick = () => {
+      clearTimeout(this.click);
+      this.click = window.setTimeout(() => {
+        this.paused = !this.paused;
+        this.live.setPaused(this.paused);
+        this.next = performance.now() + 7200;
+        field.classList.toggle("paused", this.paused);
+      }, 265);
     };
     center.ondblclick = () => this.exit(this.items[this.pos]);
     el("backEdit").onclick = () => this.exit();
@@ -62,7 +83,24 @@ export class Field {
       if (e.key.startsWith("Arrow")) this.choose(this.pos + (/Right|Down/.test(e.key) ? 1 : -1));
     });
   }
-  enter() {
+  private layoutTo(i: number) {
+    this.before = this.poses.map((p) => ({ ...p }));
+    this.morph = performance.now();
+    this.rotate = this.morph + 23000;
+    this.layout = i;
+    this.render();
+    if (this.animated)
+      center.animate([{ scale: 1 }, { scale: 0.88, offset: 0.39 }, { scale: 1.04 }, { scale: 1 }], {
+        duration: 950,
+      });
+  }
+  enter(animated = true) {
+    this.animated = animated && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    field.classList.toggle("steady", !this.animated);
+    field.classList.remove("quiet");
+    this.poses = [];
+    this.before = [];
+    this.lastInput = this.morph = performance.now();
     const p = this.player,
       c = p.config();
     this.items = [
@@ -86,6 +124,7 @@ export class Field {
   }
   exit(k?: string) {
     clearTimeout(this.swap);
+    clearTimeout(this.click);
     this.pending = false;
     this.live.gif.hide();
     this.live.setPaused(true);
@@ -97,7 +136,44 @@ export class Field {
   private choose(i: number) {
     if (this.pending || field.hidden) return;
     const pos = wrap(i, this.items.length);
+    clearTimeout(this.click);
+    this.before = this.poses.map((p) => ({ ...p }));
+    this.morph = performance.now();
     this.pending = true;
+    const source = Array.from(el("tiles").children).find(
+      (n) => (n as HTMLElement).dataset.clip === this.items[pos],
+    );
+    if (this.animated && source) {
+      const r = source.getBoundingClientRect(),
+        a = source.cloneNode(true) as HTMLElement;
+      a.className = "transfer";
+      field.append(a);
+      const x = r.x + r.width / 2 - innerWidth / 2,
+        y = r.y + r.height / 2 - innerHeight / 2;
+      const path = Array.from({ length: 25 }, (_, i) => {
+        const t = i / 24,
+          arc = Math.sin(t * Math.PI),
+          ang = arc * 0.86,
+          scale = 1 - t;
+        const dx = scale * (x * Math.cos(ang) - y * Math.sin(ang)),
+          dy = scale * (x * Math.sin(ang) + y * Math.cos(ang));
+        return {
+          transform:
+            "translate(-50%,-50%) translate(" +
+            dx +
+            "px," +
+            dy +
+            "px) rotate(" +
+            arc * 6.5 +
+            "deg) scale(" +
+            (1 + 0.6 * t) +
+            ")",
+          opacity: 1 - t * t,
+          filter: "blur(" + arc * 3 + "px)",
+        };
+      });
+      a.animate(path, { duration: 520, easing: "ease-in-out" }).onfinish = () => a.remove();
+    }
     center.classList.remove("warp");
     void center.offsetWidth;
     center.classList.add("warp");
@@ -112,6 +188,8 @@ export class Field {
     const key = this.items[this.pos],
       edit = { ...this.cut(key), loop: true };
     this.live.play([{ ...step(key), clip: key, edit, slot: key, hold: Infinity, seconds: Infinity }]);
+    this.paused = false;
+    field.classList.remove("paused");
     this.live.heading.dir = -1;
     center.dataset.clip = key;
     el("fieldCaption").textContent = this.player.name(key) + "　·　双击剪辑";
@@ -142,28 +220,30 @@ export class Field {
       img.src = this.thumbs.get(name)!;
     } else {
       if (mod) img.parentElement!.dataset.custom = this.player.name(id);
-      img.src = poster(c, mod?.layer?.base || (mod ? "Idle" : name));
+      if (mod || !this.animated) img.src = poster(c, mod?.layer?.base || (mod ? "Idle" : name));
+      else {
+        const url = poster(c, name).replace("/portraits/", "/motion-preview/");
+        const sprite = document.createElement("span");
+        sprite.className = "strip";
+        sprite.style.backgroundImage = 'url("' + url + '")';
+        sprite.style.animationDuration = Math.min(10, Math.max(0.65, this.player.duration(id))) + "s";
+        img.replaceWith(sprite);
+      }
     }
   }
   private render() {
     const tiles = el("tiles");
     field.dataset.layout = ["聚合", "卷带", "矩阵"][this.layout];
-    const size = Math.min(20, this.items.length - 1);
+    el("layouts")
+      .querySelectorAll("button")
+      .forEach((b, i) => b.setAttribute("aria-pressed", String(i === this.layout)));
+    const size = Math.min(23, this.items.length - 1);
     while (tiles.children.length < size) tiles.append(document.createElement("button"));
     Array.from(tiles.children).forEach((item, i) => {
       const button = item as HTMLButtonElement;
       const n = wrap(this.pos + (i % 2 ? 1 : -1) * Math.ceil((i + 1) / 2), this.items.length),
         key = this.items[n];
-      const [x, y, s] = spot(this.layout, i);
       button.className = "satellite";
-      button.style.left = x + "%";
-      button.style.top = y + "%";
-      button.style.transform =
-        "translate(-50%,-50%) scale(" +
-        s +
-        ") rotate(" +
-        (this.layout === 1 ? ((i % 5) - 2) * 4 : 0) +
-        "deg)";
       button.style.setProperty("--delay", -i * 0.52 + "s");
       if (button.dataset.clip === key) return;
       button.title = this.player.name(key);
@@ -174,22 +254,62 @@ export class Field {
       img.draggable = false;
       button.replaceChildren(img);
       void this.image(img, key);
-      button.onclick = () => this.choose(n);
+      button.onclick = () => {
+        clearTimeout(this.click);
+        this.click = window.setTimeout(() => this.choose(n), 255);
+      };
+      button.ondblclick = () => this.exit(key);
     });
+  }
+  private place(now: number, dt: number) {
+    fieldStep(now * 0.001, dt, this.x, this.y, this.kick, this.animated, this.force, this.rhythm);
+    this.kick = 0;
+    const scale = Math.min(innerWidth / 1470, innerHeight / 862);
+    const nodes = Array.from(el("tiles").children) as HTMLElement[];
+    for (const [i, n] of nodes.entries()) {
+      const goal = fieldSlot(this.layout, i, nodes.length);
+      const a = this.before[i] || { ...goal, x: 0, y: 0, size: 10, alpha: 0 };
+      const p = this.animated ? Math.max(0, Math.min(1, (now - this.morph - (i % 8) * 7) / 920)) : 1;
+      const t = p < 0.5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2,
+        arc = Math.sin(Math.PI * t);
+      const u = a.x + (goal.x - a.x) * t,
+        v = a.y + (goal.y - a.y) * t;
+      const angle = arc * (0.28 + (i % 4) * 0.05) * 0.32;
+      const x = u * Math.cos(angle) - v * Math.sin(angle),
+        y = v * Math.cos(angle) + u * Math.sin(angle);
+      const size = (a.size + (goal.size - a.size) * t) * (1 + arc * 0.045);
+      const alpha = a.alpha + (goal.alpha - a.alpha) * t;
+      this.poses[i] = { ...goal, x, y, size, alpha };
+      if (p === 1 && n.matches(":hover")) continue;
+      const breath = this.animated && this.rhythm === "float" ? Math.sin(now * 0.0017 + i) * 5 : 0;
+      n.style.transform =
+        "translate(-50%,-50%) translate3d(" +
+        (x * scale).toFixed(1) +
+        "px," +
+        ((y + breath) * scale).toFixed(1) +
+        "px,0) perspective(840px) rotateX(" +
+        goal.rx +
+        "deg) rotateY(" +
+        goal.ry +
+        "deg) rotate(" +
+        arc * 1.6 +
+        "deg) scale(" +
+        (size * scale) / 140 +
+        ")";
+      n.style.opacity = String(alpha);
+      n.style.pointerEvents = alpha < 0.22 ? "none" : "auto";
+      n.style.zIndex = String(400 + Math.round(goal.z));
+    }
+    field.classList.toggle("quiet", now - this.lastInput > 5500);
   }
   tick(now: number) {
     if (document.hidden || now - this.last < 41) return;
-    if (now > this.next && !center.matches(":hover")) this.choose(this.pos + 1);
-    if (now > this.rotate) {
-      this.layout = wrap(this.layout + 1 + Math.floor(Math.random() * 2), 3);
-      this.render();
-      this.rotate = now + 23000;
-      el("tiles").animate(
-        [{ filter: "blur(0)" }, { filter: "blur(7px)", opacity: 0.53 }, { filter: "blur(0)" }],
-        { duration: 1050 },
-      );
-    }
+    if (now > this.next && !this.paused && !field.querySelector(".satellite:hover,#orb:hover"))
+      this.choose(this.pos + 1);
+    if (now > this.rotate && this.animated && !this.paused)
+      this.layoutTo(wrap(this.layout + 1 + Math.floor(Math.random() * 2), 3));
     const dt = Math.min(0.05, (now - this.last) / 1000);
+    this.place(now, dt);
     this.last = now;
     const p = this.live,
       engine = p.engine;

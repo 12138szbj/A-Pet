@@ -64,7 +64,18 @@ export function propose(raw: string) {
   } else if (/双击|单击|点击|长按/.test(text)) {
     g.kind = text.includes("双击") ? "double" : text.includes("长按") ? "hold" : "click";
     for (const [r, name] of Object.entries(regions))
-      if (text.includes(name) || (r === "head" && /头|耳朵|脸/.test(text))) g.part = r as Region;
+      if (
+        text.includes(name) ||
+        {
+          head: /头部|角|耳朵|脸|龙首|下颌/,
+          chest: /胸|颈|肩/,
+          paws: /爪|手|脚|拳|臂/,
+          wings: /翅|翼/,
+          body: /腹|腰背/,
+          tail: /尾/,
+        }[r]!.test(text)
+      )
+        g.part = r as Region;
     g.mods = /shift/i.test(text) ? "Shift" : "";
   } else
     throw Error("没有识别出触发条件。试试桌面空白连点、每天几点、每隔几分钟、点击部位或 Ctrl+Alt+字母。");
@@ -110,8 +121,10 @@ export function updatePinch(cfg: PetRuntimeConfig, part: Region, kind: "line" | 
   }
   if (kind !== "reaction") {
     const v = edges.find((e) => e.from === n.to && !e.disabled && s.steps[e.to]?.voice);
-    if (v) s.steps[v.to].line = f.line;
-    else {
+    if (v) {
+      s.steps[v.to].line = f.line;
+      delete s.steps[v.to].suggestion;
+    } else {
       a.line = f.line;
       separateLines(s);
     }

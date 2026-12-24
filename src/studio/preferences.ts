@@ -1,6 +1,8 @@
+import { textFor } from "../shared/lines";
 import { clamp } from "../shared/actions";
 import {
   regions,
+  areasFor,
   defaultPhysics,
   defaultPinch,
   EYE_EXPRESSION_LABELS,
@@ -172,7 +174,10 @@ export class Preferences {
     for (const key of ["partAction", "partEye"]) el(key).onchange = edit;
     field("partLine").oninput = edit;
     el("resetPart").onclick = () => {
-      config().game.feedback[this.region] = structuredClone(defaultPinch.feedback[this.region]);
+      config().game.feedback[this.region] = {
+        ...structuredClone(defaultPinch.feedback[this.region]),
+        line: textFor(config(), this.region),
+      };
       updatePinch(config(), this.region, "both");
       this.renderPart();
       changed();
@@ -202,10 +207,17 @@ export class Preferences {
     el("sizeHint").textContent = "桌面按工作区自动限高，预览保持完整取景。";
   }
   private renderPart() {
+    const titles = areasFor(this.config().formId);
+    if (!titles[this.region]) this.region = "head";
     const f = this.feedback;
     el("parts")
       .querySelectorAll<HTMLButtonElement>("button")
-      .forEach((b) => b.classList.toggle("active", b.dataset.part === this.region));
+      .forEach((b) => {
+        const title = titles[b.dataset.part as Region];
+        b.hidden = !title;
+        if (title) b.textContent = title;
+        b.classList.toggle("active", b.dataset.part === this.region);
+      });
     const actions = select("partAction");
     actions.replaceChildren(new Option("回到待机", ""));
     for (const item of this.config().slices) actions.add(new Option(item.label, item.id));
@@ -226,13 +238,13 @@ export class Preferences {
     this.nextReaction = this.feedback.reaction;
     this.lastLine = this.feedback.line;
     this.until = performance.now() + 2000;
-    el("grabStatus").textContent = "正在捏 · " + regions[part] + "　松手后回弹";
+    el("grabStatus").textContent = "正在捏 · " + areasFor(this.config().formId)[part] + "　松手后回弹";
 
     return true;
   }
   end() {
     this.player.engine.pinch.release();
-    el("grabStatus").textContent = "上次命中 · " + regions[this.region];
+    el("grabStatus").textContent = "上次命中 · " + areasFor(this.config().formId)[this.region];
   }
   clear() {
     this.player.engine.pinch.reset();

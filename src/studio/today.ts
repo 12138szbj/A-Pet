@@ -1,6 +1,13 @@
 const key = "apet.home.v1";
-export type Palette = { colors: string[]; theme: "dark" | "light"; name: string; cover: string };
+export type Palette = {
+  colors: string[];
+  active?: number;
+  theme: "dark" | "light";
+  name: string;
+  cover: string;
+};
 export type HomeData = {
+  direct?: boolean;
   city: string;
   weather: boolean;
   showWork: boolean;
@@ -44,6 +51,7 @@ export function readHome(): HomeData {
 export function checkHome(input: HomeData): HomeData {
   if (!input) return defaults();
   if (
+    (input.direct !== undefined && typeof input.direct !== "boolean") ||
     typeof input.city !== "string" ||
     input.city.length > 60 ||
     !Number.isInteger(input.idle) ||
@@ -68,6 +76,7 @@ export function checkHome(input: HomeData): HomeData {
       typeof c.name !== "string" ||
       !Array.isArray(c.colors) ||
       c.colors.length !== 4 ||
+      (c.active !== undefined && ![0, 1, 2, 3].includes(c.active)) ||
       c.colors.some((v) => !/^#[\da-f]{6}$/i.test(v)) ||
       typeof c.cover !== "string" ||
       c.cover.length > 400000 ||
@@ -94,7 +103,8 @@ export function theme(profile: Palette) {
     document
       .getElementById(id === "dark" ? "themeDark" : "themeLight")
       ?.setAttribute("aria-pressed", String(id === profile.theme));
-  const [base, accent, glow, signal] = profile.colors;
+  const [base, , glow, signal] = profile.colors;
+  const accent = profile.colors[profile.active ?? 1];
   const properties: Record<string, string> = {
     "--partner": accent,
     "--card-ink": base,
